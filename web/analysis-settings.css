@@ -1,0 +1,65 @@
+#analysis-settings-dialog {
+  width:min(720px,calc(100vw - 32px));max-width:100%;max-height:calc(100dvh - 32px);
+  padding:0;color:var(--ink);background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;box-shadow:0 18px 70px rgb(0 0 0 / .20);overflow:hidden;
+}
+#analysis-settings-dialog[open],#tjd-settings-form {display:flex;flex-direction:column;min-height:0}
+#analysis-settings-dialog::backdrop {background:rgb(15 21 29 / .38)}
+.tjd-settings-header,.tjd-settings-footer {display:flex;align-items:center;gap:9px;flex:none}
+.tjd-settings-header {padding:12px 16px 12px 22px;border-bottom:1px solid var(--line)}
+.tjd-settings-header h2 {margin:0;font-size:17px;letter-spacing:-.02em;font-weight:650}
+.tjd-settings-header h2 span {margin-left:8px;padding-left:11px;border-left:1px solid var(--line);color:var(--secondary);font-size:13px;font-weight:500}
+#tjd-settings-close {margin-left:auto}
+.tjd-settings-layout {display:grid;grid-template-columns:148px minmax(0,1fr);min-height:0;overflow:auto}
+.tjd-settings-nav {padding:18px 9px;background:var(--soft);border-right:1px solid var(--line)}
+.tjd-settings-nav button {display:flex;align-items:center;gap:9px;width:100%;padding:8px 11px;border-radius:6px;color:var(--secondary);text-align:left;font-size:13px}
+.tjd-settings-nav button + button {margin-top:3px}
+.tjd-settings-nav button:hover {background:var(--hover)}
+.tjd-settings-nav button[aria-selected=true] {background:var(--active);color:var(--accent);font-weight:600}
+.tjd-settings-nav .ico {width:15px;height:15px}
+.tjd-settings-content {padding:22px 26px 25px;min-height:min(370px,55vh)}
+.tjd-settings-content h3 {margin:0 0 17px;font-size:17px;font-weight:650}
+.tjd-field {display:grid;gap:6px;margin:0 0 16px;color:var(--ink);font-size:13px;font-weight:550}
+.tjd-field:last-child {margin-bottom:0}
+.tjd-field :is(input,select,textarea) {
+  width:100%;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:6px;
+  font-family:inherit;font-size:13px;font-weight:400;line-height:1.45;
+  color:var(--ink);background:var(--panel);
+}
+.tjd-field input::placeholder,.tjd-field textarea::placeholder {color:var(--muted)}
+.tjd-field textarea {resize:vertical;min-height:70px}
+.tjd-field-help,.tjd-runtime {color:var(--muted);font-size:12px;font-weight:400;line-height:1.5}
+#tjd-provider-help {margin:0 0 16px}
+.tjd-runtime {display:flex;align-items:center;gap:8px;margin:-8px 0 3px}
+#tjd-runtime-status {display:inline-flex;align-items:center;gap:6px}
+#tjd-runtime-status::before {content:"";width:6px;height:6px;border-radius:50%;background:var(--muted)}
+#tjd-runtime-status[data-ready=true]::before {background:var(--accent)}
+#tjd-detect {font-size:12px}
+.tjd-check {display:flex;gap:8px;align-items:center;margin:0 0 20px;font-size:13px;color:var(--secondary)}
+.tjd-check input {accent-color:var(--accent);margin:0;width:15px;height:15px}
+.tjd-settings-footer {padding:12px 18px;border-top:1px solid var(--line)}
+#tjd-settings-status {flex:1;min-width:0;margin:0;color:var(--warn);font-size:12px;overflow-wrap:anywhere}
+#analysis-settings-dialog [hidden] {display:none}
+.tjd-connection-actions{display:flex;align-items:center;gap:12px;margin:8px 0 16px}
+.tjd-catalog-meta {display:flex;align-items:baseline;gap:8px;margin:-9px 0 15px;font-size:12px;color:var(--muted)}
+.tjd-catalog-meta span {flex:1;overflow-wrap:anywhere}
+.tjd-catalog-meta button {flex:none;font-size:12px}
+#tjd-quick-models {
+  position:fixed;inset:auto;margin:0;width:min(320px,calc(100vw - 16px));max-height:min(460px,67dvh);
+  padding:14px 16px;overflow:auto;border:1px solid var(--line);border-radius:10px;
+  color:var(--ink);background:var(--panel);box-shadow:var(--shadow)
+}
+#tjd-quick-models header,#tjd-quick-models footer {display:flex;align-items:center;gap:8px}
+#tjd-quick-models header {justify-content:space-between;margin-bottom:14px;font-size:14px}
+#tjd-quick-models header button {color:var(--muted);font-size:12px}
+#tjd-quick-models .tjd-field {margin-bottom:12px}
+#tjd-quick-models .tjd-catalog-meta {margin-top:-5px}
+#tjd-quick-models footer {justify-content:flex-end}
+@media(max-width:570px) {
+  #analysis-settings-dialog {width:calc(100vw - 20px)}
+  .tjd-settings-layout {display:block}
+  .tjd-settings-nav {display:flex;gap:4px;border:0;border-bottom:1px solid var(--line);padding:6px 12px}
+  .tjd-settings-nav button {width:auto}
+  .tjd-settings-nav button + button {margin:0}
+  .tjd-settings-content {padding:18px}
+}

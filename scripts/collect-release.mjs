@@ -1,0 +1,12 @@
+import { mkdir, copyFile, readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+const root=new URL("../",import.meta.url);
+const meta=JSON.parse(await readFile(new URL("package.json",root),"utf8"));
+const bundle=new URL("src-tauri/target/release/bundle/nsis/",root);
+const config=JSON.parse(await readFile(new URL("src-tauri/tauri.conf.json",root),"utf8"));
+if(config.version!==meta.version)throw Error("应用版本号与构建版本号不一致");
+const installer=config.productName+"_"+config.version+"_x64-setup.exe";
+const folder=new URL("release/",root);await mkdir(folder,{recursive:true});
+const output=new URL(config.productName.replaceAll(" ", "-")+"-"+meta.version+"-x64-setup.exe",folder);
+await copyFile(new URL(installer,bundle),output);
+console.log(fileURLToPath(output));

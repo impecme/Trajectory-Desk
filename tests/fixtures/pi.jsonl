@@ -1,0 +1,7 @@
+{"type":"session","id":"pi-check","version":3,"timestamp":"2026-11-18T00:00:00.000Z"}
+{"type":"message","id":"n1","parentId":null,"timestamp":"2026-11-18T00:00:01.000Z","message":{"role":"user","content":"根问题"}}
+{"type":"message","id":"n2","parentId":"n1","timestamp":"2026-11-18T00:00:02.000Z","message":{"role":"assistant","content":[{"type":"text","text":"根回答"}],"usage":{"input":2,"output":0}}}
+{"type":"message","id":"n3","parentId":"n2","timestamp":"2026-11-18T00:00:03.000Z","message":{"role":"user","content":"方案 A"}}
+{"type":"message","id":"n4","parentId":"n3","timestamp":"2026-11-18T00:00:04.000Z","message":{"role":"assistant","content":[{"type":"toolCall","id":"call-a","name":"read","arguments":{"path":"test.txt"}},{"type":"text","text":"A 的结果"}],"usage":{"input":10,"output":0}}}
+{"type":"message","id":"n5","parentId":"n2","timestamp":"2026-11-18T00:00:05.000Z","message":{"role":"user","content":"方案 B"}}
+{"type":"message","id":"n6","parentId":"n5","timestamp":"2026-11-18T00:00:06.000Z","message":{"role":"assistant","content":[{"type":"toolCall","id":"call-b1","name":"read","arguments":{"path":"test.txt"}},{"type":"toolCall","id":"call-b2","name":"read","arguments":{"path":"test.txt"}},{"type":"text","text":"B 的结果"}],"usage":{"input":20,"output":0}}}

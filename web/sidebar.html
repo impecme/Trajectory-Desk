@@ -1,0 +1,60 @@
+<div id="desktop-toolbar" role="toolbar" aria-label="应用工具栏">
+  <button type="button" id="library-toggle" class="iconbtn" aria-label="收起侧边栏" aria-controls="desktop-sidebar" aria-expanded="true" title="收起侧边栏">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M9 4v16"></path></svg>
+  </button>
+  <button type="button" id="analysis-settings-toggle" aria-label="codex for TjD 设置" aria-haspopup="dialog" aria-controls="analysis-settings-dialog" title="codex for TjD 设置">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="4.5" width="18.4" height="15" rx="3.5"></rect><path d="m7 9 3 3-3 3m6 0h4"></path></svg>
+    <span>codex for TjD</span>
+  </button>
+  <div id="window-drag-region" data-tauri-drag-region aria-hidden="true"></div>
+  <div id="toolbar-theme-slot"></div>
+  <div class="window-controls" role="group" aria-label="窗口控制">
+    <button type="button" id="window-minimize" aria-label="最小化窗口" title="最小化窗口">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6.5h10"></path></svg>
+    </button>
+    <button type="button" id="window-maximize" aria-label="最大化窗口" title="最大化窗口">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path class="maximize-icon" d="M1.5 1.5h9v9h-9z"></path><path class="restore-icon" d="M3.5 3.5v-2h7v7h-2m-7-5h7v7h-7z"></path></svg>
+    </button>
+    <button type="button" id="window-close" aria-label="关闭窗口" title="关闭窗口">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m1.5 1.5 9 9m0-9-9 9"></path></svg>
+    </button>
+  </div>
+</div>
+<aside id="desktop-sidebar" aria-label="对话侧边栏" data-compact="false">
+  <div class="sidebar-top">
+    <h2><button type="button" id="sidebar-home" title="返回会话库" aria-label="返回会话库">对话</button></h2>
+  </div>
+  <label class="sidebar-search"><i data-icon="search"></i><input id="library-search" aria-label="搜索对话标题" placeholder="搜索对话标题" type="search"></label>
+  <nav id="harness-groups" aria-label="会话库"></nav>
+  <p id="no-library-match" hidden>没有匹配的对话</p>
+  <div class="sidebar-footer" role="group" aria-label="导入对话">
+    <button type="button" id="sidebar-add" aria-label="从文件导入" title="从文件导入"><i data-icon="folder" aria-hidden="true"></i><span>从文件导入</span></button>
+    <button type="button" id="sidebar-harness" aria-label="从 Harness 导入" title="从 Harness 导入" aria-haspopup="dialog" aria-controls="harness-picker"><i data-icon="layers" aria-hidden="true"></i><span>从 Harness 导入</span></button>
+  </div>
+  <div id="sidebar-resizer" role="separator" aria-label="调整对话侧边栏宽度" aria-orientation="vertical" aria-controls="desktop-sidebar" tabindex="0" title="拖动调整侧边栏宽度"></div>
+</aside>
+<dialog id="harness-picker" aria-labelledby="harness-picker-title">
+  <header><h2 id="harness-picker-title">从 Harness 中导入</h2>
+    <label class="sidebar-search"><i data-icon="search"></i><input id="picker-search" type="search" placeholder="搜索项目、对话或来源" aria-label="搜索项目、对话或来源" autofocus></label>
+  </header>
+  <div id="picker-groups" aria-label="本机 Harness 对话"></div>
+  <p id="picker-status" role="status"></p>
+  <footer class="dialog-actions"><button class="btn secondary" type="button" id="picker-cancel">取消</button><button class="btn primary" type="button" id="picker-import" disabled>导入对话</button></footer>
+</dialog>
+<div id="conversation-menu" class="sidebar-menu" role="menu" aria-label="对话操作" hidden>
+  <button type="button" role="menuitem" id="rename-item">重命名</button>
+  <button type="button" role="menuitem" id="pin-item">置顶</button>
+  <button type="button" role="menuitem" id="delete-item">删除</button>
+</div>
+<div id="reader-reference-menu" class="sidebar-menu" role="menu" aria-label="正文引用" hidden></div>
+<dialog id="close-save-dialog" aria-labelledby="close-save-title" aria-describedby="close-save-message">
+  <h2 id="close-save-title">阅读位置未保存</h2><p id="close-save-message">可以重试保存，再关闭窗口。</p>
+  <div class="dialog-actions"><button type="button" class="btn secondary" id="stay-open">继续阅读</button><button type="button" class="btn secondary" id="discard-position">直接退出</button><button type="button" class="btn primary" id="retry-close">重试并退出</button></div>
+</dialog>
+<dialog id="rename-dialog" aria-labelledby="rename-title">
+  <form id="rename-form"><h2 id="rename-title">重命名对话</h2>
+    <label for="conversation-title-input">对话标题</label>
+    <input id="conversation-title-input" required maxlength="240" autocomplete="off">
+    <div class="dialog-actions"><button type="button" class="btn secondary" id="cancel-rename">取消</button><button type="submit" class="btn primary">保存</button></div>
+  </form>
+</dialog>

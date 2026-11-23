@@ -1,0 +1,74 @@
+<dialog id="analysis-settings-dialog" aria-labelledby="tjd-settings-title">
+  <header class="tjd-settings-header">
+    <h2 id="tjd-settings-title">codex for TjD <span>设置</span></h2>
+    <button type="button" class="iconbtn" id="tjd-settings-close" title="关闭设置" aria-label="关闭设置"><i data-icon="x"></i></button>
+  </header>
+  <form id="tjd-settings-form" novalidate>
+    <div class="tjd-settings-layout">
+      <nav aria-label="设置分类" role="tablist" class="tjd-settings-nav">
+        <button type="button" role="tab" id="tjd-tab-model" aria-controls="tjd-settings-models" aria-selected="true"><i data-icon="cpu"></i>模型连接</button>
+        <button type="button" role="tab" id="tjd-tab-context" aria-controls="tjd-settings-context" aria-selected="false" tabindex="-1"><i data-icon="layers"></i>轨迹与提示</button>
+      </nav>
+      <div class="tjd-settings-content">
+        <section id="tjd-settings-models" role="tabpanel" aria-labelledby="tjd-tab-model">
+          <h3>模型连接</h3>
+          <label class="tjd-field" for="tjd-setting-provider">分析服务
+            <select id="tjd-setting-provider"></select>
+          </label>
+          <div id="tjd-runtime" class="tjd-runtime">
+            <span id="tjd-runtime-status" role="status"></span>
+            <button type="button" id="tjd-detect" class="subtle">重新检测</button>
+          </div>
+          <p id="tjd-provider-help" class="tjd-field-help"></p>
+          <section id="tjd-desktop-connection" hidden aria-label="Antigravity 桌面连接">
+            <label class="tjd-check"><input type="checkbox" id="tjd-desktop-linked"><span>允许在 Antigravity 桌面端创建和续接可见的聊天</span></label>
+            <p class="tjd-field-help" id="tjd-desktop-state" role="status"></p>
+            <div class="tjd-connection-actions">
+              <button type="button" class="btn" id="tjd-desktop-enable">启用桌面连接</button>
+              <button type="button" class="subtle" id="tjd-desktop-disable" hidden>停用连接</button>
+            </div>
+          </section>
+          <label id="tjd-endpoint-field" class="tjd-field" for="tjd-setting-endpoint" hidden>API 地址
+            <input id="tjd-setting-endpoint" type="url" maxlength="2048" spellcheck="false" autocomplete="off" placeholder="https://api.openai.com/v1">
+          </label>
+          <label class="tjd-field" for="tjd-model-list"><span id="tjd-model-list-label">模型</span><select id="tjd-model-list"></select></label>
+          <p class="tjd-field-help" id="tjd-model-help" hidden>所选模型用于新建桌面对话。已有桌面对话沿用其模型。指定的模型 ID 不可用时，Antigravity 会改用 Flash。</p>
+          <div class="tjd-catalog-meta"><span id="tjd-model-source" role="status"></span><button type="button" class="subtle" id="tjd-fetch-models">获取模型</button></div>
+          <label class="tjd-field" for="tjd-setting-model"><span id="tjd-model-label">模型 ID（可自定义）</span>
+            <input id="tjd-setting-model" maxlength="240" spellcheck="false" autocomplete="off" placeholder="使用 Harness 默认模型">
+          </label>
+          <label class="tjd-field" id="tjd-effort-field" for="tjd-setting-effort" hidden>推理强度<select id="tjd-setting-effort"></select></label>
+          <label id="tjd-key-field" class="tjd-field" for="tjd-setting-key" hidden>API Key（可选）
+            <input id="tjd-setting-key" type="password" spellcheck="false" autocomplete="off" aria-describedby="tjd-key-hint">
+            <small id="tjd-key-hint" class="tjd-field-help">密钥仅在本次运行中有效，退出软件后清除。</small>
+          </label>
+        </section>
+        <section id="tjd-settings-context" role="tabpanel" aria-labelledby="tjd-tab-context" hidden>
+          <h3>轨迹与提示</h3>
+          <label class="tjd-field" for="tjd-setting-delivery">引用读取方式
+            <select id="tjd-setting-delivery"><option value="auto">按需读取证据</option><option value="inline">随问题发送引用正文</option></select>
+            <small class="tjd-field-help">按需读取时先发送目录，模型通过片段 ID 请求正文。纯文本 Harness 也支持此方式。Codex 始终按需读取。</small>
+          </label>
+          <label class="tjd-field" for="tjd-setting-view">默认引用内容
+            <select id="tjd-setting-view">
+              <option value="auto">自动</option>
+              <option value="summary">逐轮摘要</option>
+              <option value="detail">消息与工具明细</option>
+            </select>
+            <small class="tjd-field-help">自动模式按需提供目录和明细。选择随问题发送时，长会话会使用逐轮摘要。</small>
+          </label>
+          <label class="tjd-check"><input type="checkbox" id="tjd-setting-excerpts"><span>在明细中附带工具输入和输出摘录</span></label>
+          <label class="tjd-field" for="tjd-setting-instructions">自定义分析指令
+            <textarea id="tjd-setting-instructions" rows="4" maxlength="4000" placeholder="例如，优先解释失败的工具调用，列出支持结论的事件。"></textarea>
+            <small class="tjd-field-help">应用到之后发送的每个问题。</small>
+          </label>
+        </section>
+      </div>
+    </div>
+    <footer class="tjd-settings-footer">
+      <p id="tjd-settings-status" role="status" aria-live="polite"></p>
+      <button type="button" class="btn" id="tjd-settings-cancel">取消</button>
+      <button type="submit" class="btn primary" id="tjd-settings-save">保存设置</button>
+    </footer>
+  </form>
+</dialog>

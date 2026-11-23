@@ -1,0 +1,84 @@
+<aside id="analysis-chat" aria-labelledby="analysis-chat-name" hidden>
+  <header class="tjd-chat-head">
+    <div class="tjd-chat-mark" aria-hidden="true"><i data-icon="terminal"></i></div>
+    <div class="tjd-chat-heading"><h2 id="analysis-chat-name">codex for TjD</h2><div id="analysis-chat-session"></div></div>
+    <button type="button" class="iconbtn" id="analysis-new" aria-label="新建聊天" title="新建聊天"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" class="iconbtn" id="analysis-history-toggle" aria-controls="analysis-history" aria-label="聊天历史" title="聊天历史" aria-expanded="false"><i data-icon="clock"></i></button>
+    <button type="button" class="iconbtn" id="analysis-chat-close" aria-label="关闭侧边聊天" title="关闭侧边聊天"><i data-icon="panel"></i></button>
+  </header>
+  <section id="analysis-history" class="tjd-chat-history" aria-label="聊天历史" hidden>
+    <div class="tjd-popover-title"><strong>聊天历史</strong><button type="button" class="iconbtn" id="analysis-history-close" title="关闭聊天历史" aria-label="关闭聊天历史"><i data-icon="x"></i></button></div>
+    <div id="analysis-history-list"></div>
+  </section>
+  <div id="analysis-chat-scroll">
+    <div id="analysis-chat-welcome">
+      <div class="tjd-empty-icon" aria-hidden="true"><i data-icon="chat"></i></div>
+      <h3>对这段轨迹提问</h3>
+      <p>把会话、轮次或事件加入引用，和助手一起查看。</p>
+      <button type="button" id="analysis-starter">概括当前会话 <i data-icon="right"></i></button>
+    </div>
+    <div id="analysis-answer" role="log" aria-label="聊天消息" aria-live="polite"></div>
+  </div>
+  <form id="analysis-form" autocomplete="off">
+    <p id="analysis-status" role="status" aria-live="polite"></p>
+    <section id="analysis-desktop-pending" hidden aria-label="Antigravity 桌面端进度">
+      <p id="analysis-desktop-progress" role="status"></p>
+      <details id="analysis-desktop-candidate" hidden><summary>查看待确认的回复</summary><pre></pre></details>
+      <div><button type="button" id="analysis-desktop-accept" class="subtle" hidden>收取这段回复</button>
+        <button type="button" id="analysis-desktop-refresh" class="subtle">立即检查</button>
+        <button type="button" id="analysis-desktop-cancel" class="subtle">停止等待</button></div>
+    </section>
+    <section id="analysis-picker" class="tjd-chat-picker" aria-label="添加引用" hidden>
+      <div class="tjd-popover-title"><strong>添加引用</strong><button type="button" class="iconbtn" id="analysis-picker-close" aria-label="关闭引用选择" title="关闭引用选择"><i data-icon="x"></i></button></div>
+      <div id="analysis-picker-types" role="group" aria-label="引用类型">
+        <button type="button" data-kind="session" aria-pressed="true">会话</button>
+        <button type="button" data-kind="turn" aria-pressed="false">轮次</button>
+        <button type="button" data-kind="event" aria-pressed="false">事件</button>
+      </div>
+      <select id="analysis-picker-source" aria-label="引用来自哪条会话" hidden></select>
+      <input id="analysis-picker-search" type="search" aria-label="搜索可引用的内容" placeholder="搜索会话">
+      <div id="analysis-picker-current"></div>
+      <div id="analysis-picker-list" aria-label="可引用的内容"></div>
+    </section>
+    <section id="analysis-file-picker" class="tjd-chat-picker" aria-label="添加本地文件" hidden>
+      <div class="tjd-popover-title"><strong id="analysis-file-heading">本轮可读写的文件</strong><button class="iconbtn" type="button" id="analysis-file-close" aria-label="关闭文件选择"><i data-icon="x"></i></button></div>
+      <div class="tjd-file-path"><input id="analysis-file-path" aria-label="本地文件绝对路径" placeholder="粘贴本地文件的完整路径"><button type="button" class="subtle" id="analysis-file-add">添加</button></div>
+      <div class="tjd-file-pick-actions"><button class="subtle" type="button" id="analysis-file-browse">选择已有文件…</button><button class="subtle" type="button" id="analysis-file-create">选择输出位置…</button></div>
+      <small>也可在问题中用双引号写出文件的完整路径。</small>
+      <small id="analysis-file-error" role="status"></small>
+    </section>
+    <div class="tjd-composer">
+      <div id="analysis-refs" aria-label="本次提问的引用"></div>
+      <textarea id="analysis-question" rows="2" aria-label="聊天问题" placeholder="询问这段轨迹，输入 @ 添加引用"></textarea>
+      <div class="tjd-composer-actions">
+        <button type="button" id="analysis-attach" aria-controls="analysis-picker" aria-expanded="false" title="添加会话、轮次或事件"><span aria-hidden="true">@</span> 引用</button>
+        <button type="button" id="analysis-file-toggle" aria-controls="analysis-file-picker" aria-expanded="false" title="本轮读写本地文件">文件</button>
+        <button type="button" id="analysis-preview-toggle" aria-controls="analysis-preview-box" aria-expanded="false" title="预览实际发送的内容">预览</button>
+        <button type="submit" id="analysis-submit" aria-label="发送消息" title="发送消息"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+      </div>
+    </div>
+    <div class="tjd-chat-options">
+      <button class="tjd-provider" type="button" id="analysis-chat-settings" aria-haspopup="dialog" aria-controls="tjd-quick-models" aria-expanded="false" title="选择服务与模型"><i data-icon="filter"></i><span id="analysis-provider-label"></span><i data-icon="chevron"></i></button>
+      <label class="tjd-permission"><span>权限</span><select id="analysis-permission" aria-label="当前侧聊权限"></select></label>
+    </div>
+    <section id="analysis-preview-box" class="tjd-chat-preview" aria-label="预览发送内容" hidden>
+      <div class="tjd-popover-title"><strong>首条请求</strong><small id="analysis-size"></small><button type="button" class="iconbtn" id="analysis-preview-close" aria-label="关闭发送预览" title="关闭发送预览"><i data-icon="x"></i></button></div>
+      <small id="analysis-desktop-preview-note" hidden>发往桌面端时会附上请求编号。按需引用的内容和较长的问题会写入本次请求的临时文件，并附上文件位置。</small>
+      <pre id="analysis-preview"></pre>
+      <details id="analysis-available-clips" hidden><summary>可按需读取的证据 <span></span></summary>
+        <select id="analysis-clip-select" aria-label="预览证据片段"></select><pre id="analysis-clip-text"></pre>
+      </details>
+      <details id="analysis-prior" hidden><summary>本轮附带的历史问答</summary><pre></pre></details>
+    </section>
+  </form>
+  <section id="tjd-quick-models" popover="auto" role="dialog" aria-labelledby="tjd-quick-title">
+    <header><strong id="tjd-quick-title">选择模型</strong><button type="button" class="subtle" id="tjd-quick-settings">连接设置</button></header>
+    <label class="tjd-field">服务<select id="tjd-quick-provider"></select></label>
+    <label class="tjd-field"><span id="tjd-quick-model-label">模型</span><select id="tjd-quick-list"></select></label>
+    <small class="tjd-field-help" id="tjd-quick-model-help" hidden>已有桌面对话会沿用原模型。要在另一模型下提问，请选择模型后点「新建聊天」。</small>
+    <div class="tjd-catalog-meta"><span role="status" id="tjd-quick-source"></span><button type="button" class="subtle" id="tjd-quick-fetch">获取模型</button></div>
+    <label class="tjd-field" id="tjd-quick-custom" hidden>模型 ID<input id="tjd-quick-model" maxlength="240" autocomplete="off" spellcheck="false"></label>
+    <label class="tjd-field" id="tjd-quick-effort-field" hidden>推理强度<select id="tjd-quick-effort"></select></label>
+    <footer><button type="button" class="btn" id="tjd-quick-cancel">取消</button><button type="button" class="btn primary" id="tjd-quick-apply">应用</button></footer>
+  </section>
+</aside>

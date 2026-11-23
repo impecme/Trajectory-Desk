@@ -1,0 +1,8 @@
+{"type": "session_meta", "timestamp": "2026-11-18T00:00:00Z", "payload": {"id": "cx-check", "cwd": "/fixture"}}
+{"type": "turn_context", "timestamp": "2026-11-18T00:00:00Z", "payload": {"turn_id": "turn-1"}}
+{"type": "response_item", "timestamp": "2026-11-18T00:00:00Z", "payload": {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "只读检查"}]}}
+{"type": "response_item", "timestamp": "2026-11-18T00:00:01Z", "payload": {"type": "function_call", "name": "exec_command", "call_id": "check-1", "arguments": "{\"cmd\":\"echo ok\"}"}}
+{"type": "event_msg", "timestamp": "2026-11-18T00:00:02Z", "payload": {"type": "exec_command_begin", "call_id": "check-1", "command": ["echo", "ok"]}}
+{"type": "event_msg", "timestamp": "2026-11-18T00:00:05Z", "payload": {"type": "exec_command_end", "call_id": "check-1", "command": ["echo", "ok"], "aggregated_output": "ok", "exit_code": 0, "duration": {"secs": 3, "nanos": 0}}}
+{"type": "response_item", "timestamp": "2026-11-18T00:00:07Z", "payload": {"type": "function_call_output", "call_id": "check-1", "output": "ok"}}
+{"type": "event_msg", "timestamp": "2026-11-18T00:00:08Z", "payload": {"type": "task_complete", "turn_id": "turn-1"}}
