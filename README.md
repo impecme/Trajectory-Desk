@@ -64,13 +64,21 @@ npm run build
 
 `npm run build` 生成适用于当前用户的未签名 NSIS 安装包，并将它复制到 `release` 目录。版本号由 `package.json`、Tauri 配置和 Cargo 清单共同维护。
 
+## 版本与问题反馈
+
+0.7.5 的发布页提供 Windows x64 安装包、对应版本的源码包和 `SHA256SUMS.txt`。下载后，在下载目录运行以下命令，将结果与清单中同名文件的 SHA-256 对照。[0.7.5 发布说明与附件](https://github.com/impecme/Trajectory-Desk/releases/tag/v0.7.5)
+
+```powershell
+Get-FileHash .\Trajectory-Desk-0.7.5-x64-setup.exe -Algorithm SHA256
+```
+
 本机交付新版时，使用新安装包原位升级，再核对桌面「Trajectory Desk」快捷方式指向的程序版本与本次发布版本一致。
+
+报告导入或显示问题时，请注明 Trajectory Desk 版本、Harness 名称、导入方式、预期结果和实际结果。需要示例时，只附能复现问题的脱敏日志片段。功能建议也可以提交到 [GitHub Issues](https://github.com/impecme/Trajectory-Desk/issues)。
 
 ## 源码与验证
 
-`web/viewer.html` 包含五种日志的解析、合并和离线阅读器，也是导出分享的模板。桌面构建将侧栏、样式和本地存储适配加入窗口。Rust 管理 SQLite 事务和原生保存对话框。来自项目原先离线阅读器及 fzstd 的 MIT 许可证与署名随模板保留。
-
-会话来源标志内嵌在离线阅读器中。DSH 使用 DeepSeek 鲸鱼，Claude Code 使用 Claude 星芒，Codex 使用 OpenAI Blossom，Pi 和 Antigravity 使用各自的官方图标。[DeepSeek](https://github.com/deepseek-ai/awesome-deepseek-integration/tree/main/docs/_logo%20svg) · [Claude](https://claude.com/icon.svg) · [OpenAI](https://openai.com/brand/) · [Pi](https://pi.dev/logo-auto.svg) · [Antigravity](https://antigravity.google/favicon.svg)
+`web/viewer.html` 包含五种日志的解析、合并和离线阅读器，也是导出分享的模板。桌面构建将侧栏、样式和本地存储适配加入窗口。Rust 管理 SQLite 事务和原生保存对话框。
 
 ```powershell
 npm test
@@ -82,3 +90,17 @@ npm run test:desktop
 浏览器用例直接打开 HTML。桌面用例启动真正的 WebView2 应用，使用临时会话库和浏览器配置，测试完关闭。桌面测试默认使用构建产物，可用 `TRAJECTORY_APP_EXE` 指向已安装的应用。要验证实际升级，须同时设置已安装旧版的 `TRAJECTORY_APP_EXE` 和新版的 `TRAJECTORY_UPGRADE_INSTALLER`。测试会核对注册表登记的程序路径，关闭窗口，运行安装包，然后验证版本号变化及会话库内容。
 
 浏览器和桌面回归用例使用仓库中的模拟轨迹，覆盖更新合并、分支、压缩后的工具返回、阅读书签和离线分享。
+
+## 许可证与第三方署名
+
+Trajectory Desk 的原创代码和文档采用 MIT 许可证，版权署名为 `Copyright (c) 2026 impecme`。你可以使用、修改和分发这些内容，也可以商用。分发软件副本或其中的实质性部分时，请保留版权声明和许可声明。[MIT 许可证全文](LICENSE)
+
+随源码分发的第三方组件保留各自的版权与许可。
+
+| 组件 | 用途 | 版权与许可 |
+| --- | --- | --- |
+| openclaw 的 Session Viewer | 离线阅读器的基础 | © 2026 openclaw · [MIT 声明](web/viewer.html#L10-L32) |
+| fzstd | 读取 Zstandard 压缩日志 | © 2020 Arjun Barrett · [MIT 声明](web/viewer.html#L33-L54) |
+| Tauri NSIS 模板 | 生成 Windows 安装程序 | © 2017–至今 Tauri Apps Contributors · [MIT 声明](src-tauri/windows/TAURI-LICENSE-MIT) |
+
+阅读器中的品牌图标用于标识会话来源。品牌名称和标志归各自权利人所有。[DeepSeek](https://github.com/deepseek-ai/awesome-deepseek-integration/tree/main/docs/_logo%20svg) · [Claude](https://claude.com/icon.svg) · [OpenAI](https://openai.com/brand/) · [Pi](https://pi.dev/logo-auto.svg) · [Antigravity](https://antigravity.google/favicon.svg)
