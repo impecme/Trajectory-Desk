@@ -131,7 +131,7 @@ window.TjDAnalysisContext = (() => {
         输入摘录:pair ? toolSample(event.input) : undefined, 输出摘录:pair ? toolSample(event.output) : undefined};
     }
     if (event.kind === "user" || event.kind === "assistant" || (explicit && event.kind !== "thought")) {
-      const text = safeText(event.text);
+      const text = safeText([event.text,...(event.echoes || []).map(echo => echo.label + " · " + echo.text)].join("\n"));
       return summary ? {...fields, 正文摘录:excerpt(text, 1200)} : {...fields, 正文:text};
     }
     if (explicit) return {...fields, 说明:"思考记录仅含定位信息，已省略正文。"};

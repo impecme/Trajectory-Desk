@@ -139,7 +139,56 @@ fn session_paths(root: &Path) -> Result<Vec<PathBuf>> {
     Ok(paths)
 }
 
-fn text_prompt(v: &Value) -> Option<String> {
+fn claude_prompt(v: &Value, text: &str) -> Option<String> {
+    let human = v["promptSource"] == "typed" || v["origin"]["kind"] == "human";
+    if !human {
+        if v["promptSource"] == "system"
+            || matches!(
+                v["origin"]["kind"].as_str(),
+                Some("task-notification" | "auto-continuation")
+            )
+            || matches!(
+                v["turnOrigin"].as_str(),
+                Some("task_notification" | "auto_continuation")
+            )
+            || v["interruptedMessageId"].is_string()
+            || matches!(
+                text,
+                "[Request interrupted by user]" | "[Request interrupted by user for tool use]"
+            )
+            || [
+                "local-command-stdout",
+                "local-command-stderr",
+                "task-notification",
+            ]
+            .iter()
+            .any(|tag| {
+                text.starts_with(&format!("<{tag}>")) && text.ends_with(&format!("</{tag}>"))
+            })
+        {
+            return None;
+        }
+        if let Some((name, tail)) = text
+            .strip_prefix("<command-name>")
+            .and_then(|s| s.split_once("</command-name>"))
+        {
+            let tail = tail.trim();
+            let tail = tail
+                .strip_prefix("<command-message>")
+                .and_then(|s| s.split_once("</command-message>"))
+                .map_or(tail, |(_, rest)| rest.trim());
+            let args = tail
+                .strip_prefix("<command-args>")
+                .and_then(|s| s.strip_suffix("</command-args>"));
+            if name.starts_with('/') && (tail.is_empty() || args.is_some()) {
+                return (name != "/model").then(|| format!("{name} {}", args.unwrap_or("")));
+            }
+        }
+    }
+    Some(text.to_owned())
+}
+
+fn text_prompt(provider: Provider, v: &Value) -> Option<String> {
     let content = &v["message"]["content"];
     let text = content.as_str().or_else(|| {
         content
@@ -148,6 +197,11 @@ fn text_prompt(v: &Value) -> Option<String> {
             .find(|b| b["type"] == "text")
             .and_then(|b| b["text"].as_str())
     })?;
+    let text = if provider == Provider::Claude {
+        claude_prompt(v, text.trim())?
+    } else {
+        text.to_owned()
+    };
     let words = text.split_whitespace().collect::<Vec<_>>().join(" ");
     if words.is_empty() {
         return None;
@@ -215,7 +269,7 @@ fn describe(provider: Provider, path: &Path) -> Option<CatalogEntry> {
             if prompt.is_none() && !row.is_meta && (row.kind == "user" || row.kind == "message") {
                 if let Ok(v) = serde_json::from_str::<Value>(line) {
                     if v["message"]["role"] == "user" {
-                        prompt = text_prompt(&v);
+                        prompt = text_prompt(provider, &v);
                     }
                 }
             }
@@ -678,6 +732,33 @@ mod tests {
             name: name.into(),
             text,
         }
+    }
+    #[test]
+    fn catalog_uses_the_prompt_after_local_commands_and_preserves_typed_examples() {
+        let folder = tempfile::tempdir().unwrap();
+        let file = folder.path().join("sample.jsonl");
+        let write = |rows| {
+            fs::write(&file, lines(rows)).unwrap();
+            describe(Provider::Claude, &file).unwrap().summary.title
+        };
+        let model = cc("s", "a", None, "<command-name>/model</command-name>");
+        let stdout = cc(
+            "s",
+            "b",
+            Some("a"),
+            "<local-command-stdout>model X</local-command-stdout>",
+        );
+        let goal = cc("s", "c", Some("b"), "<command-name>/goal</command-name><command-message>goal</command-message><command-args>first\nsecond</command-args>");
+        assert_eq!(
+            write(vec![model, stdout.clone(), goal]),
+            "/goal first second"
+        );
+        let mut typed = stdout;
+        typed["promptSource"] = json!("typed");
+        assert_eq!(
+            write(vec![typed]),
+            "<local-command-stdout>model X</local-command-stdout>"
+        );
     }
     #[test]
     fn pi_recovers_only_selected_path_across_renamed_moved_ancestor_files() {

@@ -405,6 +405,72 @@ async function loadRows(page,name,rows){
 function fixture(name){
   return fs.readFileSync(path.join(__dirname,"fixtures",name+".jsonl"),"utf8").trim().split(/\r?\n/).map(line=>JSON.parse(line));
 }
+test("Claude commands, automatic turns and service errors keep native chat roles and old bookmarks",async t=>{
+  const page=await openPage(t);
+  const msg=(type,content,extra={})=>({type,sessionId:"cc-roles",message:{role:type,content},...extra});
+  const command=name=>"<command-name>/"+name+"</command-name><command-message>"+name+"</command-message><command-args>"+(name==="goal"?"first\nsecond":"")+"</command-args>";
+  const typed="<local-command-stdout>my example</local-command-stdout>";
+  await loadRows(page,"roles.jsonl",[
+    msg("user",command("goal"),{promptId:"a"}),
+    msg("user","<local-command-stdout>Goal set: first</local-command-stdout>",{promptId:"a",turnOrigin:"human",turnPosition:{turnIndex:1,promptIndex:1}}),
+    msg("assistant",[],{message:{id:"m",role:"assistant",model:"real",content:[{type:"tool_use",id:"c",name:"Read",input:{}}],usage:{input_tokens:12}}}),
+    msg("user",[{type:"tool_result",tool_use_id:"c",content:"ok"}]),
+    msg("user",command("model"),{promptId:"b"}),msg("user","<local-command-stdout>selected</local-command-stdout>",{promptId:"b"}),
+    msg("user","Goal set: continue",{origin:{kind:"auto-continuation"},promptSource:"system",turnPosition:{turnIndex:2,promptIndex:1}}),
+    msg("assistant","API Error: 503",{isApiErrorMessage:true,message:{role:"assistant",model:"<synthetic>",content:"API Error: 503"}}),
+    msg("user",typed,{promptSource:"typed",turnPosition:{turnIndex:3,promptIndex:2}}),
+    msg("user","[Request interrupted by user for tool use]",{interruptedMessageId:"m"}),
+    msg("assistant","",{message:{role:"assistant",model:"<synthetic>",content:"No response requested."}})
+  ]);
+  const stats=await page.evaluate(()=>({
+    turns:trace.groups.map(g=>g.n),model:trace.meta.model,opening:trace.opening,
+    echo:resolveEvent({anchor:"2:user:0",kind:"user"},trace.events)?.lines.length,
+    tool:resolveEvent({anchor:"3:assistant:0",kind:"assistant"},trace.events)?.usage?.total
+  }));
+  assert.deepEqual(stats,{turns:[1,2,3],model:"real",opening:"/goal first second",echo:2,tool:12});
+  const restored=await page.evaluate(()=>{
+    mount(book,active,trace,{version:1,view:"trace",selection:{anchor:"7:user:0",kind:"user"},filter:"user",query:"Goal set"});
+    return selected?.chatStatus;
+  });
+  assert.equal(restored,"目标自动续跑");
+  await page.addScriptTag({content:fs.readFileSync(path.join(__dirname,"../web/analysis-context.js"),"utf8")});
+  const citation=await page.evaluate(()=>{
+    const session={id:"cc-roles",trace};
+    const ref={sessionId:session.id,kind:"event",anchor:{kind:"user",anchor:"6:user:0"}};
+    const evidence=window.TjDAnalysisContext.evidence({refs:[ref],sessions:new Map([[session.id,session]])});
+    return evidence.clips.map(c=>c.text).join("\n");
+  });
+  assert.match(citation,/selected/);
+  await page.locator("#nav-chat").click();
+  assert.deepEqual(await page.locator(".chat-turn.user .prose").allTextContents(),["/goal first\nsecond",typed]);
+  assert.equal(await page.locator(".chat-turn.assistant").count(),0);
+  assert.equal(await page.locator(".chat-turn.tool").count(),1);
+  assert.match(await page.locator("#chat-body").innerText(),/服务错误/);
+  assert.match(await page.locator("#chat-body").innerText(),/selected/);
+  const reopened=await openPage(t,await exportView(page,t,"从当前位置打开"));
+  assert.deepEqual(await reopened.locator(".chat-turn.user .prose").allTextContents(),["/goal first\nsecond",typed]);
+  assert.equal(await reopened.locator("#nav-chat").getAttribute("aria-current"),"page");
+  await backToLibrary(page);
+  const before=await page.evaluate(async()=>{
+    const [row]=await libraryRead("summaries",s=>s.getAll());
+    delete row.claudeDisplayVersion;
+    Object.assign(row,{title:"<command-name>/goal",harnessTitle:"<command-name>/goal",opening:"<command-name>/goal",customTitle:"我的目标",pinned:true});
+    await transaction(["summaries"],"readwrite",(tx,done)=>{tx.objectStore("summaries").put(row);done(true);});
+    return row;
+  });
+  await page.reload();
+  await page.waitForFunction(()=>libraryRows.some(r=>r.claudeDisplayVersion===1));
+  const [after]=await page.evaluate(()=>libraryRead("summaries",s=>s.getAll()));
+  assert.equal(after.title,stats.opening);assert.equal(after.opening,stats.opening);assert.equal(after.customTitle,"我的目标");assert.ok(after.pinned);
+  assert.equal(after.id,before.id);assert.deepEqual(after.manifest,before.manifest);assert.deepEqual(after.bookmark,before.bookmark);
+});
+test("Claude forks can restart the native turn counter in an inherited conversation",async t=>{
+  const page=await openPage(t);
+  const prompt=(uuid,parentUuid,sessionId,turnIndex)=>({uuid,parentUuid,sessionId,type:"user",message:{role:"user",content:uuid},promptSource:"typed",turnPosition:{turnIndex}});
+  const rows=[prompt("p1",null,"parent",1),prompt("p2","p1","parent",2),prompt("c1","p2","child",1)];
+  await loadRows(page,"forked-cc.jsonl",rows);
+  assert.deepEqual(await page.evaluate(()=>trace.events.map(e=>[e.text,e.turn])),[["p1",1],["p2",2],["c1",3]]);
+});
 test("Codex distinguishes human input, harness context and fork boundaries in the reader and saved library",async t=>{
   const page=await openPage(t);
   const context='<codex_internal_context source="goal">继续执行目标</codex_internal_context>';

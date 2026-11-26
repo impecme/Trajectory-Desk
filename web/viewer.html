@@ -152,6 +152,7 @@ h1{font-size:clamp(22px,2.1vw,32px);line-height:1.35;letter-spacing:-.047em;font
 #delete-dialog::backdrop{background:#10182855}#delete-dialog h2{font-size:18px;margin:0 0 10px}#delete-dialog p{overflow-wrap:anywhere;color:var(--secondary);font-size:14px;line-height:1.6}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.btn.confirm-delete{color:#fff;background:#a33d35;border-color:#a33d35}
 #back-library{flex:none}.filecrumb{min-width:0}
 @media(max-width:650px){.library-row{padding-right:8px;gap:2px}.open-conversation{padding:12px 8px 12px 12px;flex-wrap:wrap;column-gap:10px;row-gap:3px}.row-time{width:100%;padding-left:50px;font-size:11px}.source-icon{width:36px;height:36px}.row-time{padding-left:46px}.library-empty p{max-width:28em}.actions{flex-shrink:0}#back-library span{display:none}.library-heading{padding-bottom:16px}}
+.chat-turn.cc-status{padding:6px 0}.cc-status .subtle,.chat-turn button.cc-status{font-size:12px;color:var(--muted);text-align:left;white-space:normal;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -494,7 +495,7 @@ function harnessRuntime(groups,lifecycle,workByTurn,source){
       .sort((a,b)=>a.start-b.start);
     let last=null;
     for(const e of events){
-      if(!["assistant","thought","tool","agent"].includes(e.kind))continue;
+      if(!e.serviceStatus && !["assistant","thought","tool","agent"].includes(e.kind))continue;
       // A Codex tool result can be delivered well after the runner stopped.
       const time=e.kind==="tool" && source==="codex"?e.start:e.end ?? e.start;
       if(time!=null)last=last==null?time:Math.max(time,last);
@@ -717,6 +718,25 @@ function antigravitySteps(rows){
   if(distinct.some(row=>rawTime(row.v)==null))return distinct;
   return distinct.sort((a,b)=>rawTime(a.v)-rawTime(b.v) || a.v.step_index-b.v.step_index);
 }
+function claudeUserEntry(v){
+  const content=v.message?.content ?? v.content;
+  // Tool results and multimodal prompts must retain their original content blocks.
+  if(Array.isArray(content) && !content.every(b=>b?.type==="text"))return null;
+  const text=textOf(content).trim();
+  if(!text || v.promptSource==="typed" || v.origin?.kind==="human")return null;
+  if(v.interruptedMessageId || /^\[Request interrupted by user(?: for tool use)?\]$/.test(text))
+    return {status:"用户中断"};
+  if(v.origin?.kind==="task-notification" || v.turnOrigin==="task_notification" || /^<task-notification>[\s\S]*<\/task-notification>$/.test(text))
+    return {status:"任务通知",summary:/<summary>([\s\S]*?)<\/summary>/.exec(text)?.[1],automatic:true};
+  if(v.origin?.kind==="auto-continuation" || v.turnOrigin==="auto_continuation")
+    return {status:"目标自动续跑",automatic:true};
+  const command=/^<command-name>(\/[\w:.-]+)<\/command-name>(?:\s*<command-message>[^<]*<\/command-message>)?(?:\s*<command-args>([\s\S]*)<\/command-args>)?$/.exec(text);
+  if(command)return {command:command[1],text:[command[1],command[2]?.trim()].filter(Boolean).join(" ")};
+  const echo=/^<local-command-(stdout|stderr)>([\s\S]*)<\/local-command-\1>$/.exec(text);
+  if(echo)return {echo:echo[2].trim(),status:echo[1]==="stderr"?"命令错误":"命令回显"};
+  if(v.promptSource==="system")return {status:"系统提示",automatic:!!v.turnPosition};
+  return null;
+}
 function normalise(input,entry,leaf,position,exactLeaf=false) {
   const {source,rows,bad}=input, trace={source,meta:{},events:[],usage:null,bad,counts:new Map(),ids:new Map(),name:entry.name};
   if(!("tree" in input))input.tree=["pi","claude"].includes(source)?conversationTree(rows,source):null;
@@ -726,6 +746,13 @@ function normalise(input,entry,leaf,position,exactLeaf=false) {
   const records=source==="antigravity"?antigravitySteps(rows):branchRows(rows,tree,trace.leaf), usageMap=new Map(),calls=new Map(),externalTurns=new Map();
   const explicitCalls=new Set(),codexRequests=new Set(),codexOutputs=new Set(), starts=new Map(),usageOwners=new Map();
   const codexMessages=source==="codex"?codexMessageMirrors(records):null,completedTools=new Map();
+  const claudePromptTurns=new Map(),claudeCommands=new Map(),claudeTurns=new Map();
+  const claudeKey=(v,id)=>JSON.stringify([v.sessionId ?? null,id]);
+  if(source==="claude")for(const {v} of records){
+    if(v.promptId && Number.isSafeInteger(v.turnPosition?.turnIndex) && v.turnPosition.turnIndex>0)
+      claudePromptTurns.set(claudeKey(v,v.promptId),v.turnPosition.turnIndex);
+  }
+  let claudeTurnKey=null,lastClaudeCommand=null;
   const lifecycle = new Map(),workByTurn=new Map();
   const executions = new Map();
   const times=[], protectedSpans=[];
@@ -757,7 +784,12 @@ function normalise(input,entry,leaf,position,exactLeaf=false) {
   }
   let rowEventIndex=0;
   const switchTurn=n=>{ if(turn!==n){turn=n;step=null;turnHasHuman=false;} nextTurn=Math.max(n,nextTurn); };
-  const startHuman=()=>{ if(!(source==="codex" && codexTurn!=null) && (!turn || turnHasHuman)) switchTurn(nextTurn+1); turnHasHuman=true; };
+  const startHuman=()=>{ if(claudeTurnKey!=null){
+      if(!claudeTurns.has(claudeTurnKey))claudeTurns.set(claudeTurnKey,nextTurn+1);
+      switchTurn(claudeTurns.get(claudeTurnKey));
+    }
+    else if(!(source==="codex" && codexTurn!=null) && (!turn || turnHasHuman))switchTurn(nextTurn+1);
+    turnHasHuman=true; };
   const nativeTurn=id=>{
     if(id==null) return;
     if(!externalTurns.has(id)){
@@ -815,7 +847,8 @@ function normalise(input,entry,leaf,position,exactLeaf=false) {
     const roleKind=role==="user"?"user":role==="assistant"?"assistant":"system";let humanStarted=false;
     const begin=events.length;
     const {usage,usageKey,...messageOptions}=options;
-    if(roleKind==="assistant" && !usageOwners.has(usageKey) && items.length && items.every(b=>["toolCall","tool_use","server_tool_use"].includes(b?.type))) add("assistant","助手","发起工具调用",messageOptions);
+    const toolOnly=roleKind==="assistant" && !usageOwners.has(usageKey) && items.length && items.every(b=>["toolCall","tool_use","server_tool_use"].includes(b?.type));
+    if(toolOnly && source!=="claude")add("assistant","助手","发起工具调用",messageOptions);
     let buffer=[];
     function flush() {
       if(!buffer.length) return;
@@ -831,7 +864,8 @@ function normalise(input,entry,leaf,position,exactLeaf=false) {
     }
     flush();
     if(roleKind==="assistant"){
-      const added=events.slice(begin),owner=usageOwners.get(usageKey) ?? added.find(e=>e.kind==="assistant") ?? added.find(e=>e.kind==="thought");
+      const added=events.slice(begin),owner=usageOwners.get(usageKey) ?? added.find(e=>e.kind==="assistant") ?? added.find(e=>e.kind==="thought") ?? (source==="claude" && added.find(e=>e.kind==="tool"));
+      if(source==="claude" && toolOnly && added.length)added[0].oldRole={row,kind:"assistant"};
       if(owner){usageOwners.set(usageKey,owner);if(usage)owner.usage=usage;}
     }
   }
@@ -1083,12 +1117,43 @@ function normalise(input,entry,leaf,position,exactLeaf=false) {
     }
     if(source==="claude") {
       meta.id ??=v.sessionId;meta.cwd ??=v.cwd;
+      const promptKey=v.promptId && claudeKey(v,v.promptId);
+      const index=v.turnPosition?.turnIndex ?? claudePromptTurns.get(promptKey);
+      claudeTurnKey=Number.isSafeInteger(index) && index>0?claudeKey(v,index):null;
       if(!tree && !v.parentUuid && type==="system" && v.subtype==="turn_duration" && firstNumber(v.durationMs)!=null)
         recordTurn(turn,row,"已完成",{end:t,duration:v.durationMs,ended:true});
       if(type==="summary"){meta.title=v.summary ?? meta.title;continue;}
       if(type==="system" && v.subtype==="compact_boundary"){add("compact","上下文压缩",textOf(v.content) || v.subtype);continue;}
+      if(type==="user" && !v.isMeta || type==="system" && v.subtype==="local_command"){
+        const entry=claudeUserEntry(v);
+        if(entry){
+          const oldRole={row,kind:type};
+          if(entry.command){
+            const local=type==="system" || entry.command==="/model";
+            if(!local)startHuman();
+            lastClaudeCommand=add(local?"system":"user",local?"本地命令":"用户",entry.text,
+              local?{chatStatus:entry.text,oldRole}:{});
+            if(promptKey)claudeCommands.set(promptKey,lastClaudeCommand);
+          }else if(entry.echo!=null){
+            const command=promptKey?claudeCommands.get(promptKey):lastClaudeCommand;
+            if(command && (v.promptId || (v.parentUuid?command.lines[0].v.uuid===v.parentUuid:command.lines[0].n+1===row.n))){
+              command.lines.push(row);(command.echoes??=[]).push({text:entry.echo,label:entry.status,oldRole});
+            }else add("system",entry.status,entry.echo,{chatStatus:entry.status,statusSummary:entry.echo,oldRole});
+          }else{
+            if(entry.automatic){startHuman();recordTurn(turn,row,null,{start:t});}
+            add("system",entry.status,textOf(v.message?.content ?? v.content),{chatStatus:entry.status,statusSummary:entry.summary,automatic:entry.automatic,oldRole});
+          }
+          continue;
+        }
+      }
       if(["user","assistant"].includes(type) && isObj(v.message)){
-        const m=v.message;meta.model=m.model ?? meta.model; const usage=noteUsage(m.id ?? String(row.n),m.usage);
+        const m=v.message;if(m.model && m.model!=="<synthetic>")meta.model=m.model;
+        const usage=noteUsage(m.id ?? String(row.n),m.usage);
+        if(type==="assistant" && (v.isApiErrorMessage || m.model==="<synthetic>")){
+          const label=v.isApiErrorMessage?"服务错误":"服务状态";
+          add("system",label,textOf(m.content),{chatStatus:label,statusSummary:textOf(m.content),serviceStatus:true,oldRole:{row,kind:"assistant"},usage});
+          continue;
+        }
         if(v.isMeta && (m.role ?? type)==="user" && !list(m.content).some(b=>b.type==="tool_result")) message("system",m.content);
         else blocks({...m,role:m.role ?? type},{usage,usageKey:m.id ?? row.n,model:m.model});
       } else if(type==="system" && v.content) message("system",v.content);
@@ -1161,6 +1226,7 @@ function normalise(input,entry,leaf,position,exactLeaf=false) {
     if(!turns.has(e.turn)) turns.set(e.turn,{n:e.turn,events:[],title:"",status:lifecycle.get(e.turn)?.status || "未记录结束"});
     const g=turns.get(e.turn);g.events.push(e);
     if(e.kind==="user" && !g.title)g.title=short(e.text,110);
+    if(e.automatic && !g.title)g.title=e.chatStatus;
     if(e.start!=null)times.push(e.start);
     if(e.end!=null)times.push(e.end);
     // Codex return time and Antigravity step creation time do not measure tool execution.
@@ -1203,7 +1269,7 @@ function normalise(input,entry,leaf,position,exactLeaf=false) {
     const marked=inheritedCount(rows[1]?.v)!==null;
     if(marked || boundary!=null)forkPrompt=events.find(e=>e.kind==="user" && (!marked || e.lines[0].record>1) && (boundary==null || e.index>boundary))?.text;
   }
-  trace.opening=short(forkPrompt,110) || trace.groups.find(g=>g.title)?.title || "";
+  trace.opening=short(forkPrompt,110) || (source==="claude"?short(events.find(e=>e.kind==="user")?.text,110):trace.groups.find(g=>g.title)?.title) || "";
   trace.title=meta.title || trace.opening || (entry.label && !/^主会话$/.test(entry.label)?entry.label:meta.id) || entry.name;
   return trace;
 }
@@ -1430,7 +1496,7 @@ function showView(v,follow=true){
   else fitActiveTurn();
 }
 function searchString(e){
-  if(!e.searchText)e.searchText=[e.title,TYPES[e.kind][0],e.text,e.thinking,e.callId,e.child,e.status,pretty(e.input),e.versions?e.versions.map(v=>textOf(v.output)||pretty(v.output)).join("\n"):e.hasOutput?(textOf(e.output)||pretty(e.output)):""].join("\n").toLocaleLowerCase();
+  if(!e.searchText)e.searchText=[e.title,TYPES[e.kind][0],e.text,e.thinking,e.echoes?.map(x=>x.text).join("\n"),e.callId,e.child,e.status,pretty(e.input),e.versions?e.versions.map(v=>textOf(v.output)||pretty(v.output)).join("\n"):e.hasOutput?(textOf(e.output)||pretty(e.output)):""].join("\n").toLocaleLowerCase();
   return e.searchText;
 }
 function matchEvents(){
@@ -1693,6 +1759,7 @@ function renderInspector(){
     }else{
       if(e.thinking)body+=section("思考记录",e.thinking,false);
       body+=section(e.kind==="assistant"?"响应内容":e.kind==="user"?"消息内容":"内容",e.text,false);
+      for(const echo of e.echoes || [])body+=section(echo.label,echo.text,false);
     }
     if(e.usage)body+=section("Token 用量",Object.entries({输入:e.usage.input,输出:e.usage.output,缓存读取:e.usage.read,缓存写入:e.usage.write}).filter(([,v])=>v!=null).map(([k,v])=>k+"  "+nfmt(v)).join("\n"));
     if(e.child){const index=book.entries.findIndex(it=>it.child===e.child);if(index>=0)body+='<button class="subtle" data-child="'+index+'">打开子代理会话 →</button>';}
@@ -1945,7 +2012,7 @@ function isCodexAgentMessage(e){
 }
 function chatEvents(){
   if(!chatCache){
-    const isMessage=e=>chatKinds.has(e.kind) || isCodexAgentMessage(e);
+    const isMessage=e=>chatKinds.has(e.kind) || e.chatStatus || isCodexAgentMessage(e);
     const fallback=new Set(trace.groups.filter(g=>g.n>0 && !g.events.some(isMessage)).map(g=>g.events[0]));
     chatCache=trace.events.filter(e=>isMessage(e) || fallback.has(e));
   }
@@ -1970,10 +2037,12 @@ function renderChat(){
   $("chat-count").textContent=nfmt(chatCache.length)+" 条记录";
   $("chat-body").innerHTML=chatCache.slice(chatStart,chatLimit).map(e=>{
     const type=TYPES[e.kind], tool=e.kind==="tool", ms=when(e), msg=tool?e.title:e.text;
+    const echoes=(e.echoes || []).map(x=>'<button class="subtle cc-status" data-go="'+e.id+'">'+esc(x.label+" · "+short(x.text,100))+'</button>').join("");
+    if(e.chatStatus)return '<article class="chat-turn system cc-status" data-chat-id="'+e.id+'"><button class="subtle" data-go="'+e.id+'">'+esc(e.chatStatus+(e.statusSummary?" · "+short(e.statusSummary,100):""))+'</button>'+echoes+'</article>';
     const inner=tool || e.kind==="thought"?'<details><summary>'+esc(tool?e.title+" · "+statusLabel(e):"思考记录")+'</summary><div class="prose">'+esc(tool?e.text:msg)+'</div><button class="subtle" data-go="'+e.id+'">查看事件详情 →</button></details>':'<div class="prose">'+esc(msg)+'</div>'+(e.thinking?'<details><summary>思考记录</summary><div class="prose">'+esc(e.thinking)+'</div></details>':"");
     const images=trace.source==="codex"?embeddedImagesMarkup(e.images):"";
     const speaker=isCodexAgentMessage(e)?type[0]+" · "+e.title:type[0];
-    return '<article class="chat-turn '+e.kind+'" data-chat-id="'+e.id+'"><div class="chat-label">'+icon(type[1])+'<b>'+esc(speaker)+'</b><span>'+turnLabel(e.turn)+'</span><time>'+esc(ms==null?"":interval(ms-trace.min))+'</time></div>'+inner+images+'</article>';
+    return '<article class="chat-turn '+e.kind+'" data-chat-id="'+e.id+'"><div class="chat-label">'+icon(type[1])+'<b>'+esc(speaker)+'</b><span>'+turnLabel(e.turn)+'</span><time>'+esc(ms==null?"":interval(ms-trace.min))+'</time></div>'+inner+images+echoes+'</article>';
   }).join("") || '<div class="empty">没有可展示的对话消息</div>';
   $("chat-more").innerHTML=chatLimit<chatCache.length?'<button class="subtle" id="more">显示更多消息</button>':"";
 }
@@ -2003,6 +2072,8 @@ function eventReference(event){
 function resolveEvent(ref,pool){
   if(!ref)return null;
   const matches=e=>(!ref.kind || ref.kind===e.kind) && (!ref.callId || ref.callId===e.callId);
+  const previousRole=alias=>alias && (!ref.kind || ref.kind===alias.kind) &&
+    (ref.recordAnchor?ref.recordAnchor===alias.row.record+":"+alias.kind+":0":ref.anchor===alias.row.n+":"+alias.kind+":0");
   if(ref.ordinalAnchor){
     const found=pool.find(e=>e.ordinalAnchor===ref.ordinalAnchor && matches(e)) ||
       pool.find(e=>matches(e) && e.mirrorRows?.some(r=>ref.ordinalAnchor===r.v.ordinal+":"+e.kind+":0"));
@@ -2013,6 +2084,7 @@ function resolveEvent(ref,pool){
     (!ref.recordAnchor && pool.find(e=>e.anchor===ref.anchor && matches(e))) ||
     pool.find(e=>matches(e) && e.mirrorRows?.some(r=>ref.recordAnchor?
       ref.recordAnchor===r.record+":"+e.kind+":0":ref.anchor===r.n+":"+e.kind+":0")) ||
+    pool.find(e=>previousRole(e.oldRole) || e.echoes?.some(x=>previousRole(x.oldRole))) ||
     (ref.kind==="user" && pool.find(e=>e.codexContext && ["ordinalAnchor","recordAnchor","anchor"].some(k=>
       ref[k] && ref[k].replace(/:user:0$/,":system:0")===e[k] && (k!=="anchor" || !ref.recordAnchor)))) || null;
 }
@@ -2043,7 +2115,15 @@ function mount(b,i,doc,saved=null){
   query=typeof state?.query==="string"?state.query:"";
   $("search").value=query;$("filter").value=typeof state?.filter==="string"?state.filter:"";
   filter=$("filter").value;eligible=matchEvents();
-  const restored=resolveEvent(state?.selection,eligible);
+  let restored=resolveEvent(state?.selection,eligible);
+  if(!restored && trace.source==="claude" && state?.selection && (query || filter)){
+    restored=resolveEvent(state.selection,trace.events);
+    if(restored){
+      if(query && !searchString(restored).includes(query.trim().toLocaleLowerCase()))query=$("search").value="";
+      eligible=matchEvents();
+      if(!eligible.includes(restored)){filter=$("filter").value="";eligible=matchEvents();}
+    }
+  }
   selected=restored || (b.demo && eligible.find(e=>e.callId===demoSelection)) ||
     eligible.find(e=>e.kind==="user") || eligible[0] || null;
   detailTab=state?.detailTab==="raw"?"raw":"detail";
@@ -2273,10 +2353,15 @@ async function prepareConversation(group){
   if(!root)throw Error("找不到主会话。");
   const identity=hasId ? ["session",root.source,root.nativeId] : ["content",root.source,
     await digest(JSON.stringify(logs.map(e=>[e.slot,e.hash]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0)))];
-  const harnessTitle=typeof group.harnessTitle==="string"?group.harnessTitle.trim():undefined;
+  const harnessTitle=displayHarnessTitle(root.source,typeof group.harnessTitle==="string"?group.harnessTitle.trim():undefined,root.title);
   return {identity:JSON.stringify(identity),title:root.title,opening:root.opening,harnessTitle,source:root.source,name:group.name,logs,bookmark};
 }
 function conversationOpening(doc){return doc.opening.toWellFormed();}
+function staleClaudeLabel(s){return /^(?:<command-name>|<local-command-(?:stdout|stderr)>|<task-notification>|\[Request interrupted by user|Goal set:)/.test(s || "");}
+function displayHarnessTitle(source,title,parsedTitle){
+  return source==="claude" && staleClaudeLabel(title)?parsedTitle:title;
+}
+function displayVersionKey(source){return source==="claude"?"claudeDisplayVersion":source==="codex"?"codexDisplayVersion":null;}
 let libraryConnection,openDatabase;
 function libraryDB(){
   if(libraryConnection)return libraryConnection;
@@ -2439,16 +2524,20 @@ async function planImport(incoming,family,allowCopy){
 }
 function importSummaryRow(incoming,plan){
   const newTitle=incoming.harnessTitle && incoming.harnessTitle!==(plan.summary?.harnessTitle || plan.summary?.codexTitle);
-  const refreshCodex=incoming.source==="codex" && (plan.rootChanged || (plan.summary && !plan.summary.codexDisplayVersion &&
+  const versionKey=displayVersionKey(incoming.source);
+  const refreshLabels=versionKey && (plan.rootChanged || (plan.summary && !plan.summary[versionKey] &&
     incoming.logs.find(l=>!l.slot)?.hash===plan.summary.manifest.find(l=>!l.slot)?.hash));
-  if(plan.kind==="conflict" || (plan.kind==="duplicate" && !incoming.bookmark && !newTitle && !refreshCodex))return null;
+  if(plan.kind==="conflict" || (plan.kind==="duplicate" && !incoming.bookmark && !newTitle && !refreshLabels))return null;
   const row=plan.summary?{...plan.summary}:{id:crypto.randomUUID(),identity:incoming.identity,copy:plan.copy,source:incoming.source,revision:0};
   if(plan.logs){
     if(plan.rootChanged){row.title=incoming.title;row.name=incoming.name;row.opening=incoming.opening;}
     row.updated=Date.now();row.records=plan.logs[0].records;row.children=plan.logs.length-1;
     row.manifest=manifest(plan.logs);
   }
-  if(refreshCodex){row.title=incoming.title;row.opening=incoming.opening;row.codexDisplayVersion=1;}
+  if(refreshLabels){
+    row.title=incoming.title;row.opening=incoming.opening;row[versionKey]=1;
+    if(row.harnessTitle)row.harnessTitle=displayHarnessTitle(row.source,row.harnessTitle,incoming.title);
+  }
   if(newTitle)row.harnessTitle=incoming.harnessTitle;
   if(row.harnessTitle || row.codexTitle)row.title=row.harnessTitle || row.codexTitle;
   row.bookmark=incoming.bookmark||row.bookmark||null;row.revision++;
@@ -2676,35 +2765,38 @@ function renderLibrary(){
 function staleContents(row){
   return !!row && book?.id===row.id && row.revision>book.revision && JSON.stringify(book.manifest)!==JSON.stringify(row.manifest);
 }
-async function saveCodexLabels(summary,doc){
+async function saveDisplayLabels(summary,doc){
+  const key=displayVersionKey(summary.source);
   const rootHash=summary.manifest?.find(l=>!l.slot)?.hash;
-  if(!rootHash)return false;
+  if(!rootHash || !key)return false;
   const family=await readFamily(summary.identity),row=family.find(r=>r.id===summary.id);
-  if(!row || row.codexDisplayVersion || row.manifest?.find(l=>!l.slot)?.hash!==rootHash)return false;
-  const updated={...row,title:row.harnessTitle || row.codexTitle || doc.title,opening:conversationOpening(doc),
-    codexDisplayVersion:1,revision:row.revision+1};
+  if(!row || row[key] || row.manifest?.find(l=>!l.slot)?.hash!==rootHash)return false;
+  const harnessTitle=displayHarnessTitle(row.source,row.harnessTitle,doc.title);
+  const updated={...row,harnessTitle,title:harnessTitle || row.codexTitle || doc.title,opening:conversationOpening(doc),
+    [key]:1,revision:row.revision+1};
   return (store?store.commit:browserCommit)(row.identity,family,updated,null);
 }
-let repairingCodexLabels=false;
-function repairVisibleCodexLabels(rows){
-  if(repairingCodexLabels)return;
+let repairingDisplayLabels=false;
+function repairVisibleDisplayLabels(rows){
+  if(repairingDisplayLabels)return;
   const staleLabel=s=>/^(?:<codex_internal_context\b|Side conversation boundary\. Everything before this boundary|Codex persistence verification only\.$)/.test(s || "");
-  const candidates=rows.filter(r=>r.source==="codex" && !r.codexDisplayVersion && (staleLabel(r.title) || staleLabel(r.opening)));
+  const candidates=rows.filter(r=>r.source==="claude"?!r.claudeDisplayVersion && [r.harnessTitle,r.title,r.opening].some(staleClaudeLabel):
+    r.source==="codex" && !r.codexDisplayVersion && (staleLabel(r.title) || staleLabel(r.opening)));
   if(!candidates.length)return;
-  repairingCodexLabels=true;
+  repairingDisplayLabels=true;
   setTimeout(async()=>{
     let changed=false;
     try{
       for(const row of candidates){
         try{
           const item=await savedConversation(row.id);
-          if(!item || item.summary.codexDisplayVersion)continue;
+          if(!item || item.summary[displayVersionKey(row.source)])continue;
           const root=bookFrom(item.record,item.summary).entries.find(e=>!logSlot(e));
-          if(root && await saveCodexLabels(item.summary,await parseEntry(root)))changed=true;
+          if(root && await saveDisplayLabels(item.summary,await parseEntry(root)))changed=true;
         }catch{/* A missing or concurrently edited log can be retried on the next library visit. */}
       }
       if(changed){announceChange();await refreshLibrary();}
-    }finally{repairingCodexLabels=false;}
+    }finally{repairingDisplayLabels=false;}
   },100);
 }
 async function refreshLibrary(){
@@ -2730,7 +2822,7 @@ async function refreshLibrary(){
       }
     }
     renderLibrary();
-    repairVisibleCodexLabels(rows);
+    repairVisibleDisplayLabels(rows);
   }catch{
     if(token!==listGeneration)return;
     $("library-empty").hidden=true;
@@ -2776,8 +2868,11 @@ async function openStored(id){
     if(token!==generation)return;
     if(!item){await refreshLibrary();notice("这条对话已从会话库中删除。");return;}
     await mountConversation(bookFrom(item.record,item.summary),retained||item.summary.bookmark,token);
-    if(token===generation && trace?.source==="codex" && !item.summary.codexDisplayVersion && await saveCodexLabels(item.summary,trace).catch(()=>false)){
-      announceChange();await refreshLibrary();
+    const key=displayVersionKey(item.summary.source);
+    if(token===generation && key && !item.summary[key]){
+      const root=book.entries.find(e=>!logSlot(e));
+      const doc=root===current && (!trace.tree || trace.leaf===trace.tree.defaultLeaf)?trace:root && await parseEntry(root);
+      if(doc && await saveDisplayLabels(item.summary,doc).catch(()=>false)){announceChange();await refreshLibrary();}
     }
     if(await previousSave===false && token===generation)notice("上一条对话的阅读位置未保存。","error");
     return token===generation && book?.id===id;
