@@ -81,6 +81,7 @@ struct Exchange {
 pub struct AnalysisAnswer {
     answer: String,
     reads: Vec<String>,
+    limited_reads: Vec<String>,
     file_reads: Vec<String>,
     file_writes: Vec<String>,
 }
@@ -274,9 +275,9 @@ async fn call_api(
             .into_iter()
             .map(|spec| json!({"type":"function","function":spec})),
     );
-    for _ in 0..10 {
+    for round in 0..=10 {
         let mut body = json!({"model":model,"stream":false,"messages":messages});
-        if !tools.is_empty() {
+        if !tools.is_empty() && round < 10 {
             body["tools"] = json!(tools);
         }
         let payload = fetch_completion(&client, &url, key, body).await?;
@@ -288,10 +289,14 @@ async fn call_api(
             return Ok(AnalysisAnswer {
                 answer: answer(&payload)?,
                 reads: evidence.reads,
+                limited_reads: evidence.limited_reads,
                 file_reads: std::mem::take(&mut files.reads),
                 file_writes: std::mem::take(&mut files.writes),
             });
         };
+        if round == 10 {
+            break;
+        }
         if tools.is_empty() || calls.len() > 32 {
             return Err("模型返回了不适用的工具调用。".into());
         }
@@ -302,7 +307,7 @@ async fn call_api(
                 serde_json::from_str(call["function"]["arguments"].as_str().unwrap_or(""))
                     .unwrap_or(Value::Null);
             let result = if call["function"]["name"] == "read_trace" && !request.clips.is_empty() {
-                evidence.read(args["id"].as_str().unwrap_or(""))?
+                evidence.read(args["id"].as_str().unwrap_or("")).output
             } else if matches!(
                 call["function"]["name"].as_str(),
                 Some("read_local_file" | "write_local_file")
@@ -352,7 +357,10 @@ fn call_local(
         prompt.push_str(&json!(file_tools).to_string());
     }
     let mut evidence = Reader::new(&request.clips);
-    for _ in 0..10 {
+    for round in 0..=10 {
+        if round == 10 {
+            prompt.push_str("\n本轮工具调用已结束。请根据已返回的结果直接回答，并说明证据缺口。");
+        }
         let answer = crate::local_analysis::analyze(
             &request.provider,
             &prompt,
@@ -370,10 +378,14 @@ fn call_local(
             return Ok(AnalysisAnswer {
                 answer,
                 reads: evidence.reads,
+                limited_reads: evidence.limited_reads,
                 file_reads: std::mem::take(&mut files.reads),
                 file_writes: std::mem::take(&mut files.writes),
             });
         };
+        if round == 10 {
+            break;
+        }
         if name == "read_trace" {
             let ids: Vec<String> =
                 serde_json::from_value(args).map_err(|_| "模型返回了无效的证据读取请求。")?;
@@ -382,15 +394,12 @@ fn call_local(
             }
             prompt.push_str("\n按模型请求返回的只读证据\n");
             for id in ids {
-                prompt.push_str(&evidence.read(&id)?);
+                prompt.push_str(&evidence.read(&id).output);
                 prompt.push('\n');
             }
         } else {
             let result = files.call(&name, &args)?;
             prompt.push_str(&format!("\nTjD 本机文件操作结果（{}）：{}\n", name, result));
-        }
-        if prompt.len() > MAX_PROMPT {
-            return Err("证据和问题合计超过 256 KiB，请缩小引用范围。".into());
         }
     }
     Err("模型连续读取证据后仍未回答，请缩小问题范围再试。".into())

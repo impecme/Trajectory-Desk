@@ -1137,7 +1137,8 @@ test("side chat permissions, history and fork remain local across service change
       if(!["analyze_trajectory","codex_analysis_turn"].includes(name))throw Error("Unexpected analysis command "+name);
       window.analysisCalls.push({name,request:structuredClone(request)});
       if(name==="analyze_trajectory")return {answer:"API_PRIVATE_ANSWER",reads:[]};
-      return {answer:"Native answer for "+request.question,threadId:"native-"+request.chatId,reads:[]};
+      return {answer:"Native answer for "+request.question,threadId:"native-"+request.chatId,reads:[],
+        limitedReads:request.question==="本侧聊第一个 Codex 问题"?[request.clips[0].id]:[]};
     }
     // Exercise both production UI controllers with a captured IPC boundary.
     for(const name of ["initTrajectoryAnalysis","initTrajectoryAnalysisSettings"]){
@@ -1196,6 +1197,7 @@ test("side chat permissions, history and fork remain local across service change
     Object.defineProperty(navigator.clipboard,"write",{configurable:true,value:async ([item])=>{window.testCopied=await (await item.getType("text/plain")).text();}});
   });
   await responses.nth(1).getByRole("button",{name:"复制回答"}).click();
+  await page.waitForFunction(()=>window.testCopied!==null);
   assert.equal(await page.evaluate(()=>window.testCopied),"Native answer for "+first);
   await responses.nth(1).getByRole("button",{name:"从这条回答创建分支"}).click();
   assert.equal(await responses.count(),2);
@@ -1217,6 +1219,9 @@ test("side chat permissions, history and fork remain local across service change
   if(await page.locator("#analysis-history").isHidden())await page.locator("#analysis-history-toggle").click();
   await stored.filter({hasText:"API_PRIVATE_QUESTION"}).locator("button").first().click();
   assert.equal(await page.locator(".tjd-answer-actions").count(),3);
+  const limited=page.getByText("本轮额度内未读取 1 个片段",{exact:true});
+  await limited.click();
+  assert.match(await limited.locator("..").innerText(),/R1\.\w+ · /);
   for (let count=2;count>0;count--) {
     await page.locator("#analysis-history-toggle").click();
     await stored.filter({has:page.locator('button[aria-pressed="true"]')}).getByRole("button",{name:/删除聊天/}).click();
@@ -1228,21 +1233,56 @@ test("side chat permissions, history and fork remain local across service change
 
 });
 
-test("private Codex app-server restores the local prefix with each native permission", {skip:!process.env.TRAJECTORY_TEST_CODEX_RUNTIME,timeout:120000}, async t=>{
+test("API side chat keeps evidence tool feedback and gets a final answer after ten tool batches",async t=>{
+  const bodies=[];
+  const server=http.createServer(async(req,res)=>{
+    const chunks=[];
+    for await(const chunk of req)chunks.push(chunk);
+    const body=JSON.parse(Buffer.concat(chunks));
+    bodies.push(body);
+    const ids=bodies.length===1?["R1","R2","R3","R4","R5","R6"]:["R1","R7"];
+    const message=body.tools?{role:"assistant",tool_calls:ids.map(id=>({id:bodies.length+"-"+id,type:"function",
+      function:{name:"read_trace",arguments:JSON.stringify({id})}}))}:{role:"assistant",content:"partial answer"};
+    res.writeHead(200,{"Content-Type":"application/json","Connection":"close"});
+    res.end(JSON.stringify({choices:[{message}]}));
+  });
+  await new Promise((resolve,reject)=>server.once("error",reject).listen(0,"127.0.0.1",resolve));
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const request={provider:"api",endpoint:"http://127.0.0.1:"+server.address().port,model:"fixture",prompt:"Read evidence",
+    clips:Array.from({length:7},(_,i)=>({id:"R"+(i+1),title:"fixture",text:"x".repeat(32*1024)}))};
+  const reply=await page.evaluate(request=>window.__TAURI__.core.invoke("analyze_trajectory",{request}),request);
+  assert.equal(reply.answer,"partial answer");
+  assert.equal(reply.reads.length,6);
+  assert.deepEqual(reply.limitedReads,["R7"]);
+  assert.equal(bodies.length,11);
+  const results=bodies.at(-1).messages.filter(m=>m.role==="tool").map(m=>JSON.parse(m.content));
+  assert.equal(results.filter(r=>r.text).length,6);
+  assert.equal(results.filter(r=>r.status==="already_read").length,9);
+  assert.equal(results.filter(r=>r.status==="budget_exceeded").length,9);
+});
+
+test("private Codex app-server restores history and completes turns across evidence limits", {skip:!process.env.TRAJECTORY_TEST_CODEX_RUNTIME,timeout:120000}, async t=>{
   const seen=[];
+  const batches=[["R1","R2","R3","R4","R5","R6"],["R1","R7","unknown"]];
+  let evidenceStep=0;
   const server=http.createServer((req,res)=>{
     const chunks=[];
     req.on("data",chunk=>chunks.push(chunk));
     req.on("end",()=>{
       seen.push(JSON.parse(Buffer.concat(chunks)));
       res.writeHead(200,{"Content-Type":"text/event-stream","Connection":"close"});
-      const item={id:"msg_fixture",type:"message",role:"assistant",status:"completed",content:[{type:"output_text",text:"Test OK",annotations:[]}]};
+      const batch=JSON.stringify(seen.at(-1).input).includes("exercise evidence budget") ? batches[evidenceStep++] : null;
+      const items=batch?batch.map((id,i)=>({id:"fc_"+evidenceStep+"_"+i,call_id:"call_"+evidenceStep+"_"+i,
+        type:"function_call",name:"read_trace",arguments:JSON.stringify({id}),status:"completed"})):
+        [{id:"msg_fixture",type:"message",role:"assistant",status:"completed",content:[{type:"output_text",text:"Test OK",annotations:[]}]}];
       for(const [type,data] of [
         ["response.created",{response:{id:"resp_fixture",status:"in_progress"}}],
-        ["response.output_item.added",{output_index:0,item:{...item,content:[],status:"in_progress"}}],
-        ["response.output_text.delta",{output_index:0,content_index:0,item_id:item.id,delta:"Test OK"}],
-        ["response.output_item.done",{output_index:0,item}],
-        ["response.completed",{response:{id:"resp_fixture",status:"completed",output:[item],usage:{input_tokens:1,output_tokens:1,total_tokens:2}}}]
+        ...items.flatMap((item,index)=>[
+          ["response.output_item.added",{output_index:index,item:{...item,status:"in_progress"}}],
+          ...(batch?[]:[["response.output_text.delta",{output_index:index,content_index:0,item_id:item.id,delta:"Test OK"}]]),
+          ["response.output_item.done",{output_index:index,item}]
+        ]),
+        ["response.completed",{response:{id:"resp_fixture",status:"completed",output:items,usage:{input_tokens:1,output_tokens:1,total_tokens:2}}}]
       ]) res.write("event: "+type+"\ndata: "+JSON.stringify({type,...data})+"\n\n");
       res.end();
     });
@@ -1260,6 +1300,31 @@ test("private Codex app-server restores the local prefix with each native permis
     assert.equal(result.answer,"Test OK");assert.equal(result.threadId,undefined);
     assert.ok(JSON.stringify(seen.at(-1).input).includes("restored answer"));
   }
+  const codes=Array.from({length:7},()=>require("node:crypto").randomBytes(4).toString("hex"));
+  const request={sourceId:"synthetic-private",sourceHarness:"dsh",sourceTitle:"Evidence fixture",chatId:"budget-chat",question:"fixture",
+    prompt:"exercise evidence budget",clips:codes.map((code,i)=>({id:"R"+(i+1),title:"fixture",text:(code+"\n").padEnd(32*1024," ")})),
+    model:"test-model",permission:"read"};
+  const invoke=request=>page.evaluate(request=>window.__TAURI__.core.invoke("codex_analysis_turn",{request}),request);
+  const reply=await invoke(request);
+  assert.equal(reply.answer,"Test OK");
+  assert.deepEqual(reply.reads.sort(),batches[0]);
+  assert.deepEqual(reply.limitedReads,["R7"]);
+  assert.equal(evidenceStep,3);
+  const outputs=seen.at(-1).input.filter(item=>item.type==="function_call_output");
+  for(const [i,id] of batches[0].entries()){
+    const output=outputs.find(item=>item.call_id==="call_1_"+i);
+    assert.ok(output && JSON.stringify(output.output).includes(codes[i]),"model received the code for "+id);
+  }
+  assert.ok(!JSON.stringify(outputs).includes(codes[6]),"unread evidence stayed local");
+  for(const [i,status] of ["already_read","budget_exceeded","unknown_id"].entries()){
+    const output=outputs.find(item=>item.call_id==="call_2_"+i);
+    assert.ok(output && JSON.stringify(output.output).includes(status),"model received "+status);
+  }
+  evidenceStep=0;
+  const next=await invoke({...request,history:[{q:"fixture",a:reply.answer}],clips:request.clips.map(c=>({...c,text:"short"}))});
+  assert.equal(next.answer,"Test OK");
+  assert.deepEqual(next.limitedReads,[]);
+  assert.equal(next.reads.length,7);
   const files=await fsp.readdir(profile,{recursive:true});
   assert.ok(!files.some(name=>/^rollout-.*\.jsonl$/.test(path.basename(name))));
 });

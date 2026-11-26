@@ -1,6 +1,6 @@
 [package]
 name = "harness-trajectory-viewer"
-version = "0.7.2"
+version = "0.7.4"
 edition = "2021"
 description = "Offline harness conversation library and trajectory viewer"
 default-run = "harness-trajectory-viewer"

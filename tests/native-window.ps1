@@ -52,15 +52,18 @@ public static class TestWindow {
         var buf=new StringBuilder(100);GetClassName(hwnd,buf,buf.Capacity);return buf.ToString();
     }
     [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hwnd,IntPtr order,int x,int y,int width,int height,uint flags);
-    public static bool Isolate(int process) {
-        var moved=false;
+    public static IntPtr MainWindow(int process) {
+        var window=IntPtr.Zero;
         EnumWindows((hwnd,data)=>{
             uint pid;GetWindowThreadProcessId(hwnd,out pid);
             if(pid!=(uint)process || ClassName(hwnd)!="Tauri Window")return true;
-            moved=SetWindowPos(hwnd,IntPtr.Zero,-20000,-20000,0,0,0x0015);
-            return !moved;
+            window=hwnd;return false;
         },IntPtr.Zero);
-        return moved;
+        return window;
+    }
+    public static bool Isolate(int process) {
+        var window=MainWindow(process);
+        return window!=IntPtr.Zero && SetWindowPos(window,IntPtr.Zero,-20000,-20000,0,0,0x0015);
     }
     public static bool Close(int process) {
         var sent=false;
@@ -94,7 +97,7 @@ public static class TestWindow {
 }
 '@
 if ($WindowAction) {
-    $window=(Get-Process -Id $ApplicationProcess).MainWindowHandle
+    $window=[TestWindow]::MainWindow($ApplicationProcess)
     if ($window -eq [IntPtr]::Zero) {throw "Test window not found for $ApplicationProcess"}
     if ($WindowAction -in 'CaptionHit','DoubleClickCaption') {
         [TestWindow]::CaptionAt($window,$ClientX,$ClientY,($WindowAction -eq 'DoubleClickCaption')) | ConvertTo-Json
@@ -115,7 +118,7 @@ if ($WindowAction) {
     exit 0
 }
 if ($CheckIcons) {
-    $window=(Get-Process -Id $ApplicationProcess).MainWindowHandle
+    $window=[TestWindow]::MainWindow($ApplicationProcess)
     if ($window -ne [IntPtr]::Zero -and [TestWindow]::HasBothIcons($window)) {exit 0}
     throw "Expected explicit small and large window icons for $ApplicationProcess"
 }

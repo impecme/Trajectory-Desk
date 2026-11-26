@@ -405,6 +405,59 @@ async function loadRows(page,name,rows){
 function fixture(name){
   return fs.readFileSync(path.join(__dirname,"fixtures",name+".jsonl"),"utf8").trim().split(/\r?\n/).map(line=>JSON.parse(line));
 }
+test("Codex distinguishes human input, harness context and fork boundaries in the reader and saved library",async t=>{
+  const page=await openPage(t);
+  const context='<codex_internal_context source="goal">继续执行目标</codex_internal_context>';
+  const boundary="Side conversation boundary.\n\nEverything before this boundary is inherited history from the parent thread. It is reference context only.";
+  const user=(text,provenance,ordinal)=>({type:"response_item",ordinal,payload:{type:"message",role:"user",
+    content:[{type:"input_text",text}],internal_chat_message_metadata_passthrough:provenance?{content_item_metadata:[{provenance:{type:provenance}}]}:{}}});
+  const rows=[{type:"session_meta",payload:{id:"fork",forked_from_id:"parent"}},
+    {type:"trajectory_codex_history",payload:{version:1,inheritedRecords:3}},
+    {type:"turn_context",payload:{turn_id:"a"}},user(context,"harness",7),user("父对话的问题","user",8),
+    user(boundary,null,9),{type:"turn_context",payload:{turn_id:"b"}},user("分支的问题","user",10),
+    {type:"response_item",payload:{type:"message",role:"user",content:[{type:"input_text",text:context},{type:"input_text",text:"补充问题"}],
+      internal_chat_message_metadata_passthrough:{content_item_metadata:[{provenance:{type:"harness"}},{provenance:{type:"user"}}]}}},
+    {type:"event_msg",payload:{type:"item_completed",turn_id:"b",item:{type:"UserMessage",id:"ui",content:[{type:"text",text:"补充问题"}]}}},
+    user(context,"user",12),
+    {type:"event_msg",payload:{type:"item_completed",turn_id:"b",item:{type:"DynamicToolCall",id:"call-1",namespace:"native",tool:"read_thread",
+      arguments:{id:"child"},success:false,content_items:[{type:"inputText",text:"missing thread"}],duration:{secs:1,nanos:0}}}}];
+  await loadRows(page,"fork.jsonl",rows);
+  const result=await page.evaluate(()=>({title:trace.title,opening:conversationOpening(trace),users:trace.events.filter(e=>e.kind==="user").map(e=>e.text),
+    restored:resolveEvent({kind:"user",ordinalAnchor:"7:user:0"},trace.events)?.text,
+    tools:trace.events.filter(e=>e.kind==="tool").map(e=>[e.title,e.status,e.executionMs])}));
+  assert.equal(result.title,"分支的问题");
+  assert.equal(result.opening,"分支的问题");
+  assert.deepEqual(result.users,["父对话的问题","分支的问题","补充问题",context]);
+  assert.equal(result.restored,context);
+  assert.deepEqual(result.tools,[["native.read_thread","error",1000]]);
+  await page.locator("#nav-chat").click();
+  assert.equal(await page.locator(".chat-turn.user").count(),4);
+  await backToLibrary(page);
+  const before=await page.evaluate(async()=>{
+    const [row]=await libraryRead("summaries",s=>s.getAll()),original={id:row.id,manifest:row.manifest,bookmark:row.bookmark};
+    delete row.codexDisplayVersion;
+    Object.assign(row,{title:"Side conversation boundary. Everything before this boundary is inherited history",opening:"<codex_internal_context",customTitle:"手动标题",pinned:true});
+    await transaction(["summaries"],"readwrite",(tx,done)=>{tx.objectStore("summaries").put(row);done(true);});
+    return original;
+  });
+  await page.reload();
+  await page.waitForFunction(()=>libraryRows.some(r=>r.codexDisplayVersion===1));
+  const [after]=await page.evaluate(()=>libraryRead("summaries",s=>s.getAll()));
+  assert.equal(after.title,"分支的问题");assert.equal(after.opening,"分支的问题");assert.equal(after.customTitle,"手动标题");assert.ok(after.pinned);
+  assert.equal(after.id,before.id);assert.deepEqual(after.manifest,before.manifest);assert.deepEqual(after.bookmark,before.bookmark);
+});
+test("Codex setup and automatic compaction preserve the first native task and real user text",async t=>{
+  const page=await openPage(t);
+  const user=text=>({type:"response_item",payload:{type:"message",role:"user",content:text}});
+  const rows=[{type:"session_meta",payload:{id:"bootstrap",originator:"persistence_check"}},
+    {type:"turn_context",payload:{turn_id:"auto-compact-0"}},
+    {type:"response_item",payload:{...user("Codex persistence verification only.").payload,internal_chat_message_metadata_passthrough:{turn_id:"auto-compact-0"}}},
+    {type:"event_msg",payload:{type:"task_started",turn_id:"real"}},
+    user("你好"),{type:"event_msg",payload:{type:"task_complete",turn_id:"real",duration_ms:45}}];
+  await loadRows(page,"bootstrap.jsonl",rows);
+  assert.deepEqual(await page.evaluate(()=>[trace.title,trace.groups.filter(g=>g.n>0).map(g=>g.n),trace.events.filter(e=>e.kind==="user").map(e=>e.text)]),
+    ["你好",[1],["你好"]]);
+});
 test("Codex completed items preserve the displayed reply and generated picture through offline sharing",async t=>{
   const page=await openPage(t);
   const png="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jGNcAAAAASUVORK5CYII=";

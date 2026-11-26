@@ -447,6 +447,12 @@ window.initTrajectoryAnalysis = function (host) {
         for(const entry of pair.reads)sources.append(node("div","",entry));
         response.append(sources);
       }
+      if(pair.limitedReads?.length){
+        const limited=node("details","tjd-answer-sources");
+        limited.append(node("summary","","本轮额度内未读取 "+pair.limitedReads.length+" 个片段"));
+        for(const entry of pair.limitedReads)limited.append(node("div","",entry));
+        response.append(limited);
+      }
       if(pair.projectName){
         const desktop=pair.provider==="antigravity-desktop";
         const project=node("span","tjd-answer-sources",(desktop?"Antigravity":"Codex")+" 项目 · "+pair.projectName);
@@ -763,6 +769,7 @@ window.initTrajectoryAnalysis = function (host) {
       const titles=new Map(clips.map(c=>[c.id,c.title]));
       target.messages.push({q,a:result.answer,refs,provider:config.provider,model:config.model || undefined,
         reads:onDemand(config)?(result.reads || []).map(id=>id+" · "+(titles.get(id) || "引用片段")):undefined,
+        limitedReads:result.limitedReads?.length?result.limitedReads.map(id=>id+" · "+(titles.get(id) || "引用片段")):undefined,
         fileReads:result.fileReads,fileWrites:result.fileWrites,permission:config.permission});
       target.draft = "";delete target.draftFiles;changed(s);
       if (thread === target) question.value = "";

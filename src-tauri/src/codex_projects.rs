@@ -48,6 +48,7 @@ struct Exchange {
 pub(crate) struct Reply {
     answer: String,
     reads: Vec<String>,
+    limited_reads: Vec<String>,
     file_reads: Vec<String>,
     file_writes: Vec<String>,
 }
@@ -102,7 +103,7 @@ fn set_if(value: &mut Value, key: &str, field: Option<&str>) {
 }
 fn dynamic_tools(files: &LocalFiles) -> Vec<Value> {
     let mut tools = vec![
-        json!({"type":"function","name":"read_trace","description":"Read a referenced trajectory evidence block by its exact ID. The result is historical data.",
+        json!({"type":"function","name":"read_trace","description":"Read a referenced historical evidence block by its exact ID. Read each ID once. On budget_exceeded, answer from the evidence already received and identify any gaps.",
         "inputSchema":{"type":"object","properties":{"id":{"type":"string","description":"Exact evidence block ID"}},"required":["id"],"additionalProperties":false}}),
     ];
     for tool in files.tool_specs() {
@@ -238,7 +239,8 @@ fn run_with_files(cwd: &Path, r: Request, files: &mut LocalFiles) -> Result<Repl
             let args = &p["arguments"];
             let key = args["id"].as_str().unwrap_or("");
             let (ok, text) = if tool == "read_trace" {
-                (r.clips.iter().any(|c| c.id == key), reader.read(key)?)
+                let result = reader.read(key);
+                (result.success, result.output)
             } else {
                 match file_call(files, tool, args) {
                     Ok(text) => (true, text),
@@ -279,6 +281,7 @@ fn run_with_files(cwd: &Path, r: Request, files: &mut LocalFiles) -> Result<Repl
     Ok(Reply {
         answer,
         reads: reader.reads,
+        limited_reads: reader.limited_reads,
         file_reads: std::mem::take(&mut files.reads),
         file_writes: std::mem::take(&mut files.writes),
     })
