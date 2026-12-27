@@ -83,7 +83,7 @@ public static class TestWindow {
             EnumChildWindows(dialog,(child,unused)=>{
                 if(!IsWindowVisible(child))return true;
                 var id=GetDlgCtrlID(child);var type=ClassName(child);
-                if(id==1001 && type=="Edit")edit=child;
+                if((id==1001 || id==1148) && type=="Edit")edit=child;
                 if(id==1 && type=="Button")button=child;
                 return true;
             },IntPtr.Zero);
@@ -135,4 +135,4 @@ do {
     if ([TestWindow]::Save($ApplicationProcess,$SavePath)) { exit 0 }
     Start-Sleep -Milliseconds 150
 } while ([DateTime]::UtcNow -lt $expires)
-throw "Save dialog not found for application process $ApplicationProcess"
+throw "File dialog not found for application process $ApplicationProcess"

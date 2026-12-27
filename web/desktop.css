@@ -92,6 +92,12 @@
 .pin-mark{color:var(--accent);flex:none;font-size:10px}
 .session-more{color:var(--muted);font-size:16px;line-height:1;padding:5px 6px;border-radius:4px}
 .session-more:hover{background:var(--line)}
+.session-line:has(>.thread-fold) .session-open{padding-left:1px}
+.session-items .thread-children{padding-inline-start:15px}
+.thread-children .session-open{padding-block:5px}
+#desktop-sidebar[data-compact=true] .thread-children{margin-inline-start:3px;padding-inline-start:2px}
+#desktop-sidebar[data-compact=true] .thread-fold{width:14px}
+#desktop-sidebar[data-compact=true] .missing-thread{font-size:10px}
 @media(hover:hover){
   .session-more{opacity:0}
   .session-line:hover .session-more,.session-line:focus-within .session-more{opacity:1}
@@ -110,6 +116,7 @@
   #harness-groups{padding-inline:0}
   .harness-group .harness-heading>:not(.harness-logo){display:none}
   .session-items{margin-left:0;padding-left:0;border:0}
+  .session-items .thread-children{padding-inline-start:3px;margin-inline-start:4px}
   .session-line{position:relative;padding-right:0}
   .session-open{padding-left:4px}
   .session-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere}
@@ -162,7 +169,12 @@
 #picker-import:disabled{opacity:.5;cursor:default}
 .sidebar-menu{position:fixed;z-index:50;display:grid;width:138px;border:1px solid var(--line);border-radius:8px;background:var(--panel);box-shadow:0 8px 26px #121d332a;padding:4px}
 .sidebar-menu button{padding:7px 11px;border-radius:5px;text-align:left;font-size:13px}.sidebar-menu button:hover,.sidebar-menu button:focus-visible{background:var(--hover)}#delete-item{color:var(--red)}
-#reader-reference-menu{width:max-content;max-width:calc(100vw - 12px);min-width:158px;z-index:65}
+#app-context-menu{inset:auto;margin:0;width:max-content;min-width:min(172px,calc(100vw - 12px));max-width:calc(100vw - 12px);max-height:calc(100dvh - 12px);overflow:auto;overscroll-behavior:contain;z-index:65;color:var(--ink)}
+#app-context-menu[hidden]{display:none}
+#app-context-menu button{display:block;width:100%;line-height:1.4;overflow-wrap:anywhere}
+#app-context-menu button:disabled{opacity:.45}
+#app-context-menu .destructive{color:var(--red)}
+#app-context-menu [role=separator]{margin:3px 5px;border-top:1px solid var(--line)}
 #sidebar-home{padding:0;font:inherit}#sidebar-home:hover{color:var(--accent)}#close-save-dialog p{color:var(--secondary);margin:10px 0;font-size:14px}#close-save-dialog::backdrop{background:#10182855}#close-save-dialog,#rename-dialog{width:min(380px,90vw);padding:22px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px}#rename-dialog::backdrop{background:#10182855}#rename-form h2{font-size:18px;margin-bottom:16px}#rename-form label{display:block;margin:0 0 5px;font-size:13px;color:var(--secondary)}#conversation-title-input{width:100%;padding:8px;border-radius:5px;background:var(--soft);border:1px solid var(--line)}
 .desktop-app #library{max-width:none;margin:0}.desktop-app .library-heading,.desktop-app #library-list,.desktop-app #back-library{display:none}
 .desktop-app #library-empty{margin:clamp(48px,13vh,150px) auto 30px;max-width:730px;padding:clamp(56px,10vh,110px) 20px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow)}

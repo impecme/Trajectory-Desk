@@ -6,7 +6,10 @@
     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="4.5" width="18.4" height="15" rx="3.5"></rect><path d="m7 9 3 3-3 3m6 0h4"></path></svg>
     <span>codex for TjD</span>
   </button>
+  <button type="button" class="iconbtn" id="workspace-manage" title="管理会话、备份和版本更新" aria-label="会话管理" aria-haspopup="dialog"><i data-icon="layers"></i></button>
+  <nav id="workspace-tabs" aria-label="已打开的轨迹" hidden></nav>
   <div id="window-drag-region" data-tauri-drag-region aria-hidden="true"></div>
+  <button type="button" id="workspace-search" aria-label="全局搜索" title="全局搜索 Ctrl+K"><i data-icon="search"></i><span>搜索</span><kbd>Ctrl K</kbd></button>
   <div id="toolbar-theme-slot"></div>
   <div class="window-controls" role="group" aria-label="窗口控制">
     <button type="button" id="window-minimize" aria-label="最小化窗口" title="最小化窗口">
@@ -46,7 +49,7 @@
   <button type="button" role="menuitem" id="pin-item">置顶</button>
   <button type="button" role="menuitem" id="delete-item">删除</button>
 </div>
-<div id="reader-reference-menu" class="sidebar-menu" role="menu" aria-label="正文引用" hidden></div>
+<div id="app-context-menu" class="sidebar-menu" popover="manual" role="menu" aria-label="当前位置操作" hidden></div>
 <dialog id="close-save-dialog" aria-labelledby="close-save-title" aria-describedby="close-save-message">
   <h2 id="close-save-title">阅读位置未保存</h2><p id="close-save-message">可以重试保存，再关闭窗口。</p>
   <div class="dialog-actions"><button type="button" class="btn secondary" id="stay-open">继续阅读</button><button type="button" class="btn secondary" id="discard-position">直接退出</button><button type="button" class="btn primary" id="retry-close">重试并退出</button></div>

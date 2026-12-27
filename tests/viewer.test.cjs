@@ -402,6 +402,42 @@ sampleTest("sharing a chat turn restores the conversation at that turn",async(pa
 async function loadRows(page,name,rows){
   await addAndOpen(page,{name,mimeType:"application/x-ndjson",buffer:Buffer.from(rows.map(r=>JSON.stringify(r)).join("\n"))},name);
 }
+test("event numbers locate the same record across pages, chat, filters and offline export",async t=>{
+  const page=await openPage(t);
+  const header={type:"session",id:"numbered-events",version:3,cwd:"/example"};
+  const messages=Array.from({length:150},(_,i)=>({type:"message",id:"m"+i,parentId:i?"m"+(i-1):null,
+    message:{role:i%75===0?"user":"assistant",content:"记录 "+(i+1)}}));
+  await loadRows(page,"numbered.jsonl",[header,...messages]);
+  const first=page.locator("#rows .event-row").first();
+  assert.equal(await first.locator(".event-no").textContent(),"#1");
+  await page.getByRole("button",{name:"下一页",exact:true}).click();
+  assert.equal(await first.locator(".event-no").textContent(),"#136");
+  await page.getByLabel("筛选事件类型").selectOption("assistant");
+  const search=page.getByLabel("搜索事件");
+  await search.fill("#14");
+  assert.equal(await page.locator("#rows .event-row").count(),1);
+  assert.equal(await first.locator(".event-no").textContent(),"#14");
+  await search.fill("事件 #148");
+  assert.match(await first.innerText(),/记录 148/);
+  assert.match(await page.locator(".detail-path").textContent(),/事件 #148\b/);
+  await search.fill("#999");assert.equal(await page.locator("#rows .event-row").count(),0);
+  await search.fill("#148");
+  const shared=await openPage(t,await exportView(page,t,"从当前位置打开"),390);
+  assert.equal(await shared.getByLabel("搜索事件").inputValue(),"#148");
+  assert.equal(await shared.locator("#rows .event-row .event-no").textContent(),"#148");
+  assert.match(await shared.locator(".detail-path").textContent(),/事件 #148\b/);
+  const fits=await shared.locator("#rows .event-row").evaluate(row=>{
+    const number=row.querySelector(".event-no"),content=row.querySelector(".contentcell");
+    return number.scrollWidth<=number.clientWidth && content.clientWidth>0 && row.scrollWidth<=row.clientWidth+1;
+  });
+  assert.ok(fits,"the event number and summary fit in a narrow reader");
+  await page.locator("#nav-chat").click();
+  const jump=page.getByRole("button",{name:"查看事件 #148",exact:true});
+  assert.equal(await jump.textContent(),"#148");
+  await jump.click();
+  assert.equal(await page.locator("#nav-trace").getAttribute("aria-current"),"page");
+  assert.match(await page.locator("#inspector-body").innerText(),/记录 148/);
+});
 function fixture(name){
   return fs.readFileSync(path.join(__dirname,"fixtures",name+".jsonl"),"utf8").trim().split(/\r?\n/).map(line=>JSON.parse(line));
 }
@@ -501,16 +537,150 @@ test("Codex distinguishes human input, harness context and fork boundaries in th
   await backToLibrary(page);
   const before=await page.evaluate(async()=>{
     const [row]=await libraryRead("summaries",s=>s.getAll()),original={id:row.id,manifest:row.manifest,bookmark:row.bookmark};
-    delete row.codexDisplayVersion;
+    row.codexDisplayVersion=1;
     Object.assign(row,{title:"Side conversation boundary. Everything before this boundary is inherited history",opening:"<codex_internal_context",customTitle:"手动标题",pinned:true});
     await transaction(["summaries"],"readwrite",(tx,done)=>{tx.objectStore("summaries").put(row);done(true);});
     return original;
   });
   await page.reload();
-  await page.waitForFunction(()=>libraryRows.some(r=>r.codexDisplayVersion===1));
+  await page.waitForFunction(()=>libraryRows.some(r=>r.codexDisplayVersion===5));
   const [after]=await page.evaluate(()=>libraryRead("summaries",s=>s.getAll()));
   assert.equal(after.title,"分支的问题");assert.equal(after.opening,"分支的问题");assert.equal(after.customTitle,"手动标题");assert.ok(after.pinned);
   assert.equal(after.id,before.id);assert.deepEqual(after.manifest,before.manifest);assert.deepEqual(after.bookmark,before.bookmark);
+});
+test("Codex recovers native goals before automatic turns without inventing human messages",async t=>{
+  const page=await openPage(t);
+  const objective="在 C500 上验证 GEMM 的所有 workload。\n"+"验收条件。".repeat(60);
+  const goal=(objective,status)=>({type:"event_msg",payload:{type:"thread_goal_updated",threadId:"gemm",goal:{threadId:"gemm",objective,status}}});
+  const task=(type,turn_id,trigger)=>({type:"event_msg",payload:{type,turn_id,turn_attribution:{turn_trigger:trigger}}});
+  const user=text=>({type:"response_item",payload:{type:"message",role:"user",content:text}});
+  const rows=[{type:"session_meta",payload:{id:"gemm"}},user('<codex_internal_context source="user_goal">[objective omitted; exceeds the evidence limit]</codex_internal_context>'),
+    goal(objective,"active"),task("task_started","one","goal"),goal(objective,"active"),task("task_complete","one"),
+    goal(objective,"paused"),goal(objective,"active"),task("task_started","two","goal"),task("task_complete","two"),
+    task("task_started","three","user"),user("/goal 更新验收条件"),goal("更新验收条件","active"),task("task_complete","three"),
+    task("task_started","four","composer"),goal("目标先到","active"),user("/goal 目标先到"),task("task_complete","four")];
+  await loadRows(page,"gemm.jsonl",rows);
+  assert.deepEqual(await page.evaluate(()=>({opening:trace.opening,turns:trace.groups.filter(g=>g.n).map(g=>g.title),
+    users:trace.events.filter(e=>e.kind==="user").length,goals:trace.events.filter(e=>e.codexGoal).map(e=>[e.turn,e.text])})),
+    {opening:objective.replace(/\s+/g," ").slice(0,110),turns:[objective.replace(/\s+/g," ").slice(0,110),"目标自动续跑","/goal 更新验收条件","/goal 目标先到"],users:2,goals:[[1,objective]]});
+  await page.locator("#nav-chat").click();
+  assert.equal(await page.locator(".chat-turn.system .prose").filter({hasText:"在 C500 上"}).textContent(),objective);
+  assert.ok(await page.locator(".chat-turn").filter({hasText:"目标已暂停"}).count());
+});
+test("Codex child chats distinguish readable assignments and encrypted payloads",async t=>{
+  const page=await openPage(t);
+  const child="/root/skinny_dot";
+  const assemble=encrypted=>[{type:"session_meta",payload:{id:"child",parent_thread_id:"parent",agent_path:child}},
+    {type:"event_msg",payload:{type:"task_started",turn_id:"one"}},
+    {type:"response_item",payload:{type:"agent_message",author:"/root",recipient:child,
+      content:[{type:"input_text",text:"Message Type: NEW_TASK\nTask name: "+child+"\nSender: /root\nPayload:\n"},
+        encrypted?{type:"encrypted_content",encrypted_content:"opaque"}:{type:"input_text",text:"验证第 14 条 workload"}]}}];
+  await loadRows(page,"child.jsonl",assemble(true));
+  assert.deepEqual(await page.evaluate(()=>[trace.opening,trace.groups.at(-1).title,trace.events.filter(e=>e.kind==="user").length]),
+    ["子代理任务 · "+child,"子代理任务 · "+child,0]);
+  await page.locator("#nav-chat").click();
+  assert.match(await page.locator(".chat-turn.agent .prose").textContent(),/正文已加密/);
+  const plain=await page.evaluate(rows=>normalise(readRows(rows.map(x=>JSON.stringify(x)).join("\n")),{name:"child.jsonl"}).opening,assemble(false));
+  assert.equal(plain,"验证第 14 条 workload");
+});
+test("the library nests imported agents under their owner and preserves them when the parent is removed",async t=>{
+  const page=await openPage(t);
+  const transcript=(id,title,parent)=>[{type:"session_meta",payload:{id,...(parent?{parent_thread_id:parent,agent_path:"/root/"+id}:{})}},
+    {type:"event_msg",payload:{type:"user_message",message:title}}];
+  await loadRows(page,"agent.jsonl",transcript("agent","子任务 A","parent"));await backToLibrary(page);
+  assert.equal(await page.locator(".missing-thread").count(),1);
+  await loadRows(page,"leaf.jsonl",transcript("leaf","子任务 B","agent"));await backToLibrary(page);
+  const parent=transcript("parent","主任务");
+  parent.push({type:"event_msg",payload:{type:"item_completed",item:{type:"SubAgentActivity",kind:"started",agent_thread_id:"older"}}});
+  await loadRows(page,"parent.jsonl",parent);await backToLibrary(page);
+  await loadRows(page,"older.jsonl",transcript("older","旧格式子任务"));await backToLibrary(page);
+  const tree=page.locator("#library-list > .thread-group");
+  assert.equal(await page.locator(".missing-thread").count(),0);
+  assert.equal(await tree.locator(":scope > .library-row .row-title").textContent(),"主任务");
+  assert.deepEqual((await tree.locator(":scope > .thread-children > .library-row .row-title").allTextContents()),["旧格式子任务"]);
+  assert.equal(await tree.locator(".thread-children .thread-children .row-title").textContent(),"子任务 B");
+  const fold=tree.locator(":scope > .library-row .thread-fold");
+  await fold.click();
+  assert.equal(await tree.getByRole("button",{name:"打开 子任务 A"}).count(),0);
+  await page.reload();await page.locator("#library-list .thread-group").first().waitFor();
+  assert.equal(await fold.getAttribute("aria-expanded"),"false");await fold.click();
+  await deleteRow(page,"主任务",true);
+  assert.equal(await page.locator(".missing-thread").count(),1);
+  assert.equal(await page.locator(".missing-thread + .thread-children .row-title").count(),2);
+  await page.getByRole("button",{name:"打开 子任务 A",exact:true}).click();
+  await page.waitForFunction(()=>trace?.meta.id==="agent" && !$("reader").hidden);
+  assert.equal(await page.locator("#title").textContent(),"子任务 A");
+});
+test("Codex main chat shows the token total for distinct descendant threads and exports its breakdown",async t=>{
+  const page=await openPage(t);
+  const meta=(id,parent)=>({type:"session_meta",payload:{id,...(parent?{parent_thread_id:parent,agent_path:"/root/"+id}:{})}});
+  const usage=(id,n,response_id,cumulative=true)=>({type:"token_usage_record",payload:{thread_id:id,response_id,
+    usage:{total_tokens:n},...(cumulative?{thread_token_usage:{input_tokens:n-1,output_tokens:1,cached_input_tokens:n-3,total_tokens:n}}:{})}});
+  const act=(id,kind)=>({type:"event_msg",payload:{type:"item_completed",item:{type:"SubAgentActivity",agent_thread_id:id,agent_path:"/root/"+id,kind}}});
+  const old=n=>({type:"event_msg",payload:{type:"token_count",info:{total_token_usage:{total_tokens:n}}}});
+  const root=[meta("root"),old(60),usage("root",100,"r1"),act("a","started"),act("a","started"),act("b","started"),act("other","interacted"),old(90)];
+  await loadRows(page,"parent.jsonl",root);
+  assert.match(await page.locator("#metrics").innerText(),/已知 Tokens\s+100/);
+  await backToLibrary(page);
+  await loadRows(page,"a.jsonl",[meta("a","root"),act("root","interacted"),usage("a",20,"a1",false),usage("a",20,"a1",false),usage("a",8,"a2",false),act("c","started")]);
+  await backToLibrary(page);
+  await loadRows(page,"b.jsonl",[meta("b","root"),old(21),old(26),old(26)]);
+  await backToLibrary(page);
+  await loadRows(page,"c.jsonl",[meta("c","a"),usage("c",5,"c1")]);
+  await backToLibrary(page);
+  const rootId=await page.evaluate(()=>libraryRows.find(r=>r.tokenThread?.id==="root").id);
+  await page.evaluate(id=>openStored(id),rootId);
+  assert.match(await page.locator("#metrics").innerText(),/总 Tokens（含子代理）\s+159/);
+  await page.locator("#nav-info").click();
+  assert.match(await page.locator("#info-body").innerText(),/当前线程\s+100/);
+  assert.deepEqual(await page.evaluate(()=>trace.tokenNodes.map(n=>[n.id,n.usage.total])),[["root",100],["a",28],["b",26],["c",5]]);
+  const offline=await openPage(t,await exportView(page,t,"从当前位置打开"));
+  assert.match(await offline.locator("#metrics").innerText(),/总 Tokens（含子代理）\s+159/);
+  assert.equal(await offline.evaluate(()=>trace.tokenPartial),false);
+  const combined=[meta("root"),{type:"trajectory_codex_history",payload:{version:1,inheritedRecords:1}},usage("root",900,"inherited"),
+    usage("root",100,"r1"),act("a","started"),usage("a",28,"a1"),usage("other",50,"unrelated")];
+  const result=await page.evaluate(rows=>{const d=normalise(readRows(rows.map(v=>JSON.stringify(v)).join("\n")),{name:"joined.jsonl"});
+    const before=d.usage.total;
+    applyCodexTokenTotals(d,[28,31].map(total=>({source:"codex",tokenThread:{id:"a",usage:{total},children:[]}})));
+    return [before,d.usage.total,d.tokenPartial,d.tokenNodes[1].reason];
+  },combined);
+  assert.deepEqual(result,[128,100,true,"副本用量不一致"]);
+});
+test("Codex links spawn arguments by child ID in either import order and keeps them in offline HTML",async t=>{
+  const parent="gemm",task="验证第 14 条 workload。\n"+"逐项记录中间结果。".repeat(40);
+  const request=(id,body)=>({type:"response_item",payload:{type:"function_call",name:"spawn_agent",call_id:id,arguments:JSON.stringify({task_name:"reused",message:body})}});
+  const target=(id,child)=>({type:"event_msg",payload:{type:"item_completed",item:{type:"SubAgentActivity",kind:"started",id,agent_thread_id:child}}});
+  const childRows=id=>[{type:"session_meta",payload:{id,parent_thread_id:parent,agent_path:"/root/reused"}},
+    {type:"event_msg",payload:{type:"task_started",turn_id:"t"}},
+    {type:"response_item",payload:{type:"agent_message",author:"/root",recipient:"/root/reused",content:[
+      {type:"input_text",text:"Message Type: NEW_TASK\nTask name: /root/reused\nSender: /root\nPayload:\n"},{type:"encrypted_content",encrypted_content:"sealed"}]}}];
+  const parentRows=[{type:"session_meta",payload:{id:parent}}, request("A",task),request("B","gAAAA"+"b".repeat(90)),
+    target("B","second"),target("A","first"), request("C","不能串到别的子会话"),target("C","somebody")];
+  const page=await openPage(t);
+  await loadRows(page,"first.jsonl",childRows("first"));await backToLibrary(page);
+  await loadRows(page,"gemm.jsonl",parentRows);await backToLibrary(page);
+  const saved=await page.evaluate(async()=>{const [r]=await readFamily(JSON.stringify(["session","codex","first"]));await openStored(r.id);return r;});
+  assert.equal(saved.opening,task.replace(/\s+/g," ").slice(0,110));assert.equal(saved.spawnTask.body,task);
+  await page.locator("#nav-chat").click();
+  assert.ok((await page.locator(".chat-turn.agent .prose").textContent()).endsWith(task));
+  assert.match(await page.locator(".chat-turn.agent").textContent(),/spawn_agent · JSONL 第 2 行 · A/);
+  const offline=await openPage(t,await exportView(page,t,"从当前位置打开"));
+  assert.ok((await offline.locator(".chat-turn.agent .prose").textContent()).endsWith(task));
+  assert.equal(await offline.evaluate(()=>trace.events.find(e=>e.taskSource).lines[0].v.payload.content[1].type),"encrypted_content");
+  await backToLibrary(page); await loadRows(page,"second.jsonl",childRows("second"));await page.locator("#nav-chat").click();
+  const sealed=await page.locator(".chat-turn.agent").textContent();
+  assert.match(sealed,/父会话中的任务正文也已加密/);assert.ok(!sealed.includes("gAAAA"));assert.ok(!sealed.includes(task));
+  await backToLibrary(page);
+  const readableParent=parentRows.map(r=>r.payload.call_id==="B"?request("B","第二项的原始派发正文"):r);
+  await page.locator("#files").setInputFiles({name:"clear-copy.jsonl",mimeType:"application/x-ndjson",
+    buffer:Buffer.from(readableParent.map(r=>JSON.stringify(r)).join("\n"))});
+  await page.getByRole("button",{name:"另存副本"}).click();
+  await page.waitForFunction(()=>libraryRows.some(r=>r.spawnTask?.body==="第二项的原始派发正文"));
+  await page.evaluate(async()=>{const [row]=await readFamily(JSON.stringify(["session","codex","second"]));return openStored(row.id);});
+  await page.locator("#nav-chat").click();
+  assert.ok((await page.locator(".chat-turn.agent .prose").textContent()).endsWith("第二项的原始派发正文"));
+  await backToLibrary(page);await loadRows(page,"unknown.jsonl",childRows("unknown"));
+  assert.equal(await page.evaluate(()=>trace.spawnTask),undefined);
 });
 test("Codex setup and automatic compaction preserve the first native task and real user text",async t=>{
   const page=await openPage(t);

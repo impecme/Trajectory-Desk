@@ -35,6 +35,14 @@
 !macroend
 
 !macro NSIS_HOOK_POSTINSTALL
+  ReadRegStr $0 HKCU "Software\Classes\tjd\shell\open\command" ""
+  ReadRegStr $1 HKCU "Software\Classes\tjd" ""
+  ${If} $0 == ""
+  ${OrIf} $1 == "URL:Trajectory Desk event"
+    WriteRegStr HKCU "Software\Classes\tjd" "" "URL:Trajectory Desk event"
+    WriteRegStr HKCU "Software\Classes\tjd" "URL Protocol" ""
+    WriteRegStr HKCU "Software\Classes\tjd\shell\open\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" "%1"'
+  ${EndIf}
   !insertmacro RefreshTrajectoryFolder "$SMPROGRAMS"
   !if "${STARTMENUFOLDER}" != ""
     !insertmacro RefreshTrajectoryFolder "$SMPROGRAMS\$AppStartMenuFolder"
@@ -42,4 +50,11 @@
   !insertmacro RefreshTrajectoryFolder "$DESKTOP"
   !insertmacro NotifyTrajectoryItem "$INSTDIR\${TRAJECTORY_SHORTCUT_ICON}"
   !insertmacro NotifyTrajectoryItem "$INSTDIR\${MAINBINARYNAME}.exe"
+!macroend
+
+!macro NSIS_HOOK_POSTUNINSTALL
+  ReadRegStr $0 HKCU "Software\Classes\tjd\shell\open\command" ""
+  ${If} $0 == '"$INSTDIR\${MAINBINARYNAME}.exe" "%1"'
+    DeleteRegKey HKCU "Software\Classes\tjd"
+  ${EndIf}
 !macroend

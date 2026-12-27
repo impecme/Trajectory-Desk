@@ -41,9 +41,9 @@ async fn library_operation(
 }
 
 #[tauri::command]
-async fn open_reader(state: State<'_, Arc<Library>>, id: String, known_manifest: Option<Value>) -> Result<tauri::ipc::Response, String> {
+async fn open_reader(state: State<'_, Arc<Library>>, id: String, known_manifest: Option<Value>, lazy: Option<bool>) -> Result<tauri::ipc::Response, String> {
     let library = Arc::clone(state.inner());
-    tauri::async_runtime::spawn_blocking(move || library.open_reader(&id, known_manifest)
+    tauri::async_runtime::spawn_blocking(move || (if lazy==Some(true){library.reader_payload(&id,known_manifest,true)}else{library.open_reader(&id, known_manifest)})
         .map(tauri::ipc::Response::new).map_err(|e| e.to_string()))
         .await.map_err(|e| e.to_string())?
 }
@@ -73,6 +73,7 @@ async fn save_export(
     window: WebviewWindow,
     name: String,
     contents: String,
+    obsidian: Option<bool>,
 ) -> Result<bool, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let filename = Path::new(&name)
@@ -81,6 +82,12 @@ async fn save_export(
             .ok_or("无效的文件名。")?;
         let (label, extension) = if filename.ends_with(".html") {
             ("HTML 轨迹", "html")
+        } else if filename.ends_with(".md") {
+            ("Markdown 研究笔记", "md")
+        } else if filename.ends_with(".json") {
+            ("JSON", "json")
+        } else if filename.ends_with(".csv") {
+            ("CSV 数据", "csv")
         } else {
             ("会话日志", "jsonl")
         };
@@ -101,10 +108,32 @@ async fn save_export(
             .and_then(|_| tmp.as_file().sync_all())
             .map_err(|e| e.to_string())?;
         tmp.persist(&path).map_err(|e| e.to_string())?;
+        if obsidian==Some(true) && extension=="md" && path.extension().is_some_and(|s| s.eq_ignore_ascii_case("md")) {
+            open_note(&path)?;
+        }
         Ok(true)
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+#[cfg(windows)]
+fn open_note(path: &Path) -> Result<(),String> {
+    use windows_sys::Win32::UI::Shell::ShellExecuteW;
+    let mut uri=reqwest::Url::parse("obsidian://open").map_err(|e| e.to_string())?;
+    uri.query_pairs_mut().append_pair("path",&path.to_string_lossy());
+    let body: Vec<u16>=uri.as_str().encode_utf16().chain([0]).collect();
+    // The caller only selects a Markdown destination. Never pass arbitrary
+    // URLs, shell arguments or protocol names from a trace to Windows.
+    let result=unsafe { ShellExecuteW(std::ptr::null_mut(),std::ptr::null(),body.as_ptr(),
+        std::ptr::null(),std::ptr::null(),1) };
+    if (result as isize)<=32 {return Err("Markdown 已保存，未能打开 Obsidian。请检查安装和协议关联。".into());}
+    Ok(())
+}
+
+#[cfg(not(windows))]
+fn open_note(_: &Path) -> Result<(),String> {
+    Err("Markdown 已保存，当前平台请在 Obsidian 中手动打开。".into())
 }
 
 fn main() {
@@ -138,6 +167,14 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             library_operation,
             open_reader,
+            library::workspace::read_log_slot,
+            library::workspace::project_hints,
+            library::workspace::local_source,
+            library::workspace::read_source_file,
+            library::workspace::startup_event,
+            library::archive::library_export,
+            library::archive::library_import,
+            library::archive::check_release,
             harness::list_harness_threads,
             harness::read_harness_thread,
             harness::complete_harness_import,

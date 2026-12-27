@@ -1,0 +1,51 @@
+name: Windows release checks
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate tag and release file list
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag differs from package version"
+          }
+          if (Compare-Object (Get-Content scripts/release-files.txt) (git ls-files)) {
+            throw "Review scripts/release-files.txt for changed files"
+          }
+          "VERSION=$version" >> $env:GITHUB_ENV
+      - run: rustup default stable-x86_64-pc-windows-msvc
+      - run: npm ci
+      - run: npm run frontend
+      - run: npm test
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - run: npm run build
+      - run: python scripts/package-release.py --test-desktop
+      - run: npm run package:release
+      - run: npm run verify:release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Trajectory-Desk-${{ env.VERSION }}-windows-x64
+          if-no-files-found: error
+          path: |
+            release/Trajectory-Desk-${{ env.VERSION }}-x64-setup.exe
+            release/Trajectory-Desk-${{ env.VERSION }}-source.zip
+            release/SHA256SUMS.txt

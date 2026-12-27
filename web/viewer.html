@@ -74,19 +74,19 @@ h1{font-size:clamp(22px,2.1vw,32px);line-height:1.35;letter-spacing:-.047em;font
 .view-nav{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);margin-bottom:15px;min-height:40px}.view-tabs{gap:19px}.view-tab{position:relative;justify-content:center;gap:7px;font-size:13px;padding:8px 2px 12px;color:var(--muted);font-weight:550}.view-tab:hover{color:var(--ink)}.view-tab[aria-current="page"]{color:var(--accent)}.view-tab[aria-current="page"]:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;border-radius:2px;background:var(--accent)}.pickers{gap:8px;min-width:0}.pickers label{gap:4px;color:var(--secondary);max-width:32vw;min-width:0}.pickers select{font-size:12px;max-width:100%;border:0;background:var(--panel);border-radius:4px;padding:4px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);min-width:0}.panel-title,.ledger-toolbar,.inspector-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.panel-title{padding:13px 19px 7px}.heading{gap:8px;flex:none}.heading>i{color:var(--muted)}h2{font-size:14px;font-weight:680;letter-spacing:-.02em}.caption,.count{font-size:11px;color:var(--muted)}.count{font-family:var(--mono);border:1px solid var(--line);border-radius:5px;padding:0 5px;line-height:16px}.overview{margin-bottom:14px}.plot{display:grid;grid-template-columns:59px minmax(0,1fr);margin:2px 20px 10px 17px}.plot-labels{display:grid;grid-template-rows:repeat(3,17px);padding-top:3px}.plot-labels span{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted)}.dot{display:inline-block;border-radius:50%;width:6px;height:6px}.user{--type:var(--user)}.assistant{--type:var(--assistant)}.tool{--type:var(--tool)}.thought{--type:var(--thought)}.system{--type:var(--system)}.compact{--type:var(--compact)}.agent{--type:var(--agent)}.dot{background:var(--type)}.plot-area{position:relative;min-width:0}.plot canvas{display:block;width:100%;height:55px;cursor:crosshair;border-radius:3px}.ticks{display:flex;justify-content:space-between;font:10px/17px var(--mono);color:var(--faint);font-variant-numeric:tabular-nums;position:relative}.ticks span{white-space:nowrap}.plot-tip{position:absolute;top:-19px;pointer-events:none;z-index:4;border-radius:4px;background:var(--ink);color:var(--panel);font-size:11px;box-shadow:0 2px 7px #17233522;padding:3px 7px;white-space:nowrap}
 .workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,29.5%);gap:14px;align-items:start}.ledger,.inspector{overflow:hidden}.ledger-toolbar,.inspector-head{min-height:55px;padding:9px 15px;border-bottom:1px solid var(--line)}.ledger-toolbar .heading,.inspector-head .heading{gap:7px}.ledger-actions{margin-left:auto;gap:6px}.search{border:1px solid var(--line);border-radius:6px;padding:0 6px 0 8px;height:30px;min-width:72px;width:clamp(95px,13vw,195px);color:var(--muted)}.search:focus-within{border-color:var(--accent)}.search input{background:transparent;border:0;outline:none;font-size:12px;min-width:0;width:100%;padding:0 5px}.search input:focus-visible{outline:none}.search .ico,.filter .ico{width:14px;height:14px}.search input::placeholder{color:var(--faint)}kbd{color:var(--faint);border:1px solid var(--line);border-radius:3px;font:10px var(--mono);padding:0 3px}.filter{gap:2px;height:30px;padding-left:7px;border-radius:6px}.filter select{border:0;background:transparent;color:var(--secondary);font-size:11px;max-width:78px;height:100%;padding:0 2px 0 0}.filter option{background:var(--panel)}.collapse{width:28px;min-height:28px}
-.rowgrid{display:grid;align-items:center;grid-template-columns:74px 71px minmax(0,1fr) 61px;column-gap:8px;width:100%;padding-inline:15px;text-align:left}.rowgrid>:last-child{text-align:right}.table-head{min-height:30px;background:var(--head);border-bottom:1px solid var(--line);color:var(--muted);font-size:10px}.rows{max-height:min(61vh,890px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.group{display:flex;align-items:center;gap:7px;padding:0 14px;width:100%;height:34px;text-align:left;background:var(--soft);border-bottom:1px solid var(--hair);color:var(--secondary);font-size:11px}.group:hover{background:var(--hover)}.group strong{white-space:nowrap;font-size:11px;font-weight:680}.group .ico{width:12px;height:12px}.group .arrow{transition:transform .12s;display:inline-flex}.group[aria-expanded=false] .arrow{transform:rotate(-90deg)}.group .gdesc{color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.group .gn{margin-left:auto;font:10px var(--mono);color:var(--faint)}.event-row{position:relative;min-height:39px;border-bottom:1px solid var(--hair);background:var(--panel);color:var(--secondary);font-size:12px}.event-row:hover{background:var(--hover)}.event-row[aria-pressed=true]{background:var(--active)}.event-row[aria-pressed=true]:before{position:absolute;content:"";left:0;top:0;bottom:0;width:3px;background:var(--accent)}.num,.duration{font:11px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}.duration{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kind{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--secondary);white-space:nowrap}.kind .ico{color:var(--type);width:13px;height:13px}.contentcell{display:flex;align-items:center;gap:7px;min-width:0;text-align:left;overflow:hidden;white-space:nowrap}.contentcell .nam{font-family:var(--mono);font-size:12px;max-width:70%;overflow:hidden;text-overflow:ellipsis;flex:none;color:var(--ink);font-weight:600}.contentcell .snippet{display:block;overflow:hidden;text-overflow:ellipsis;color:var(--secondary)}.tool .snippet{color:var(--muted);font-family:var(--mono);font-size:11px}.childmark{color:var(--faint)}.error-mark{width:6px;height:6px;border-radius:100%;background:var(--red);flex:none}.stepmark{font:10px var(--mono);color:var(--faint);border:1px solid var(--line);border-radius:3px;padding:1px 3px;flex:none}
+.rowgrid{display:grid;align-items:center;grid-template-columns:var(--event-no-width,32px) 74px 71px minmax(0,1fr) 61px;column-gap:8px;width:100%;padding-inline:15px;text-align:left}.rowgrid>:last-child{text-align:right}.table-head{min-height:30px;background:var(--head);border-bottom:1px solid var(--line);color:var(--muted);font-size:10px}.rows{max-height:min(61vh,890px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.group{display:flex;align-items:center;gap:7px;padding:0 14px;width:100%;height:34px;text-align:left;background:var(--soft);border-bottom:1px solid var(--hair);color:var(--secondary);font-size:11px}.group:hover{background:var(--hover)}.group strong{white-space:nowrap;font-size:11px;font-weight:680}.group .ico{width:12px;height:12px}.group .arrow{transition:transform .12s;display:inline-flex}.group[aria-expanded=false] .arrow{transform:rotate(-90deg)}.group .gdesc{color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.group .gn{margin-left:auto;font:10px var(--mono);color:var(--faint)}.event-row{position:relative;min-height:39px;border-bottom:1px solid var(--hair);background:var(--panel);color:var(--secondary);font-size:12px}.event-row:hover{background:var(--hover)}.event-row[aria-pressed=true]{background:var(--active)}.event-row[aria-pressed=true]:before{position:absolute;content:"";left:0;top:0;bottom:0;width:3px;background:var(--accent)}.num,.duration{font:11px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}.duration{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kind{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--secondary);white-space:nowrap}.kind .ico{color:var(--type);width:13px;height:13px}.contentcell{display:flex;align-items:center;gap:7px;min-width:0;text-align:left;overflow:hidden;white-space:nowrap}.contentcell .nam{font-family:var(--mono);font-size:12px;max-width:70%;overflow:hidden;text-overflow:ellipsis;flex:none;color:var(--ink);font-weight:600}.contentcell .snippet{display:block;overflow:hidden;text-overflow:ellipsis;color:var(--secondary)}.tool .snippet{color:var(--muted);font-family:var(--mono);font-size:11px}.childmark{color:var(--faint)}.error-mark{width:6px;height:6px;border-radius:100%;background:var(--red);flex:none}.stepmark{font:10px var(--mono);color:var(--faint);border:1px solid var(--line);border-radius:3px;padding:1px 3px;flex:none}
 .inspector{position:sticky;top:10px}.stepper{gap:0}.stepper .iconbtn{width:25px;min-height:25px}.stepper .ico{width:14px;height:14px}.dismiss,.scrim{display:none}.detail-inner{padding:17px 17px 14px}.detail-top{gap:7px;justify-content:space-between}.type-chip{display:inline-flex;align-items:center;gap:5px;color:var(--type);background:color-mix(in srgb,var(--type) 10%,var(--panel));border-radius:5px;padding:3px 7px;font-size:11px;font-weight:600}.type-chip .ico{width:13px;height:13px}.status{font-size:11px;color:var(--green);display:inline-flex;gap:4px;align-items:center}.status:before{content:"";background:currentColor;border-radius:50%;width:5px;height:5px}.status.error{color:var(--red)}.status.open{color:var(--muted)}.detail-title{font-size:19px;line-height:1.45;letter-spacing:-.035em;margin:8px 0 4px;overflow-wrap:anywhere}.detail-title.mononame{font-family:var(--mono);font-weight:600}.detail-path{font-size:11px;color:var(--muted);line-height:1.55}.detail-tabs{gap:17px;padding:0 17px;border-bottom:1px solid var(--line)}.detail-tabs button{color:var(--muted);font-size:12px;padding:7px 0 8px;border-bottom:2px solid transparent}.detail-tabs button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);font-weight:600}.detail-body{padding:13px 17px 16px;max-height:60vh;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .detail-stats{display:flex;flex-wrap:wrap;gap:9px 19px;margin:0 0 16px}.detail-stats div{min-width:25%}.detail-stats dt,.kv dt{font-size:11px;color:var(--muted)}.detail-stats dd{font:12px var(--mono);margin:4px 0 0;color:var(--ink)}.detail-section+.detail-section{margin-top:13px}.section-label{justify-content:space-between;margin-bottom:5px;gap:8px;font-size:12px;font-weight:650;color:var(--secondary)}.copy{color:var(--muted);padding:1px 4px;border-radius:3px;font-size:10px;display:inline-flex;align-items:center;gap:4px}.copy:hover{background:var(--hover)}.copy .ico{width:12px;height:12px}.code{font:12px/1.6 var(--mono);color:var(--ink);border:1px solid var(--line);border-radius:6px;background:var(--soft);padding:9px 11px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;tab-size:2}.prose{font-size:13px;line-height:1.7;color:var(--secondary);white-space:pre-wrap;overflow-wrap:anywhere}.call-meta{margin-top:12px;font:10px/1.5 var(--mono);color:var(--muted);overflow-wrap:anywhere}.empty{padding:30px 14px;text-align:center;font-size:13px;color:var(--muted)}.pager{padding:7px 14px;justify-content:flex-end;gap:12px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}.pager button,.subtle{color:var(--accent);font-size:12px;border-radius:5px;padding:4px 6px}.pager button:hover,.subtle:hover{background:var(--pale)}.thumb{max-width:100%;max-height:220px;object-fit:contain;margin-top:8px;display:block;border-radius:5px}
 .other-view .panel-title{padding:15px 19px;border-bottom:1px solid var(--line)}#chat-body{max-width:850px;margin:auto;padding:0 16px}.chat-turn{padding:18px 0;border-bottom:1px solid var(--hair)}.chat-label{gap:7px;color:var(--muted);font-size:12px;margin-bottom:8px}.chat-label .ico{width:14px;color:var(--type)}.chat-label time{margin-left:auto;font:10px var(--mono)}.chat-turn.user .prose{color:var(--ink);font-weight:550}.chat-turn details{margin-top:8px;color:var(--secondary)}.chat-turn summary{cursor:pointer;font-size:12px}.chat-turn .subtle{padding-left:0}#chat-more{text-align:center;padding:8px}.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:20px}.info-grid h3{font-size:13px;margin-bottom:9px}.kv{display:grid;grid-template-columns:minmax(64px,auto) 1fr;column-gap:15px;row-gap:7px;align-items:baseline;margin:0}.kv dd{font:12px/1.6 var(--mono);margin:0;overflow-wrap:anywhere}.warn-box,#notice{border-radius:7px;background:var(--warn-bg);color:var(--warn);padding:9px 12px;font-size:12px}.warn-box{margin:12px 20px}#notice{margin-top:12px}#notice[data-type="info"]{background:var(--pale);color:var(--accent)}#drag{position:fixed;inset:12px;z-index:70;border:2px dashed var(--accent);background:color-mix(in srgb,var(--pale) 94%,transparent);border-radius:12px;display:grid;place-items:center;text-align:center;pointer-events:none}#drag div{display:grid;justify-items:center;gap:8px;color:var(--accent)}#drag span{font:12px var(--mono)}
 @media(min-width:1650px){.event-row{min-height:43px}.plot canvas{height:55px}}
-@media(max-width:1050px){.topwrap,.wrap{padding-inline:20px}.workbench{grid-template-columns:minmax(0,1fr) minmax(280px,31%);gap:10px}.metric{padding-inline:12px}.ledger-toolbar{flex-wrap:wrap;gap:7px;padding:8px 12px}.ledger-actions{gap:4px}.rowgrid{grid-template-columns:61px 58px minmax(0,1fr) 53px;gap:5px;padding-inline:11px}.source-line{margin-bottom:5px}}
+@media(max-width:1050px){.topwrap,.wrap{padding-inline:20px}.workbench{grid-template-columns:minmax(0,1fr) minmax(280px,31%);gap:10px}.metric{padding-inline:12px}.ledger-toolbar{flex-wrap:wrap;gap:7px;padding:8px 12px}.ledger-actions{gap:4px}.rowgrid{grid-template-columns:var(--event-no-width,32px) 61px 58px minmax(0,1fr) 53px;gap:5px;padding-inline:11px}.source-line{margin-bottom:5px}}
 @media(max-width:790px){.workbench{display:block}.inspector{display:none}.inspector.mobile-open{display:block;position:fixed;inset:auto 0 0 0;max-height:85dvh;z-index:51;border-radius:14px 14px 0 0;overflow:auto}.detail-body{max-height:48dvh}.dismiss{display:inline-flex}.scrim:not([hidden]){display:block;position:fixed;inset:0;background:#151b2d55;z-index:50}.rows{max-height:65vh}.summary{gap:12px}.metrics{grid-template-columns:repeat(2,max-content);gap:8px}.metric{padding:0 8px}.metric:nth-child(odd){border:0}.metric dt{font-size:10px;margin-bottom:1px}.metric dd{font-size:16px}.filecrumb span:last-child{max-width:20vw}.search{width:160px}}
-@media(max-width:550px){.topwrap,.wrap{padding-inline:12px}.topwrap{min-height:52px;gap:4px}.brand{font-size:15px;gap:7px}.brand>img{width:27px;height:27px}.filecrumb{display:none}.actions{gap:4px}.btn{padding:0 8px;min-height:31px}.actions>.iconbtn{width:28px}.summary{display:block;padding:17px 0 10px}.metadata{gap:4px 10px}.metadata em{max-width:36vw}.metrics{margin-top:14px;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px 0}.metric,.metric:nth-child(odd){border:0;border-left:1px solid var(--line);padding-inline:10px}.metric:first-child{border:0;padding-left:0}.metric dd{font-size:16px}.view-tabs{gap:13px}.view-tab{font-size:12px;gap:4px;padding-bottom:10px}.view-tab .ico{width:14px;height:14px}.view-nav{flex-wrap:wrap;margin-bottom:10px}.pickers:not(:empty){flex-wrap:wrap}.pickers label{max-width:46vw}.pickers:has(label:not([hidden])){padding-bottom:6px}.panel-title{padding:11px 12px 4px}.plot{margin:3px 13px 8px 12px;grid-template-columns:43px 1fr}.overview{margin-bottom:10px}.ledger-toolbar{padding:9px;align-items:center}.ledger-actions{gap:3px}.search{width:100px;padding-left:5px}.search input{font-size:11px}.search kbd{display:none}.filter{padding-left:3px}.filter select{font-size:10px}.collapse{width:22px}.rowgrid{grid-template-columns:42px 46px minmax(0,1fr) 40px;padding-inline:8px;gap:3px}.kind{gap:3px;font-size:10px}.kind .ico{width:11px}.num,.duration{font-size:9px}.contentcell{gap:4px}.stepmark{display:none}.event-row{min-height:40px;font-size:11px}.contentcell .nam{font-size:10px;max-width:78%}.tool .snippet{font-size:10px}.group{padding:0 8px}.info-grid{grid-template-columns:1fr;gap:20px;padding:15px}.caption{font-size:10px}.ledger .heading{gap:4px}.ledger .heading>i{display:none}}
+@media(max-width:550px){.topwrap,.wrap{padding-inline:12px}.topwrap{min-height:52px;gap:4px}.brand{font-size:15px;gap:7px}.brand>img{width:27px;height:27px}.filecrumb{display:none}.actions{gap:4px}.btn{padding:0 8px;min-height:31px}.actions>.iconbtn{width:28px}.summary{display:block;padding:17px 0 10px}.metadata{gap:4px 10px}.metadata em{max-width:36vw}.metrics{margin-top:14px;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px 0}.metric,.metric:nth-child(odd){border:0;border-left:1px solid var(--line);padding-inline:10px}.metric:first-child{border:0;padding-left:0}.metric dd{font-size:16px}.view-tabs{gap:13px}.view-tab{font-size:12px;gap:4px;padding-bottom:10px}.view-tab .ico{width:14px;height:14px}.view-nav{flex-wrap:wrap;margin-bottom:10px}.pickers:not(:empty){flex-wrap:wrap}.pickers label{max-width:46vw}.pickers:has(label:not([hidden])){padding-bottom:6px}.panel-title{padding:11px 12px 4px}.plot{margin:3px 13px 8px 12px;grid-template-columns:43px 1fr}.overview{margin-bottom:10px}.ledger-toolbar{padding:9px;align-items:center}.ledger-actions{gap:3px}.search{width:100px;padding-left:5px}.search input{font-size:11px}.search kbd{display:none}.filter{padding-left:3px}.filter select{font-size:10px}.collapse{width:22px}.rowgrid{grid-template-columns:var(--event-no-width,32px) 42px 46px minmax(0,1fr) 40px;padding-inline:8px;gap:3px}.kind{gap:3px;font-size:10px}.kind .ico{width:11px}.num,.duration{font-size:9px}.contentcell{gap:4px}.stepmark{display:none}.event-row{min-height:40px;font-size:11px}.contentcell .nam{font-size:10px;max-width:78%}.tool .snippet{font-size:10px}.group{padding:0 8px}.info-grid{grid-template-columns:1fr;gap:20px;padding:15px}.caption{font-size:10px}.ledger .heading{gap:4px}.ledger .heading>i{display:none}}
 @media(max-width:355px){.search{width:82px}.filter>i{display:none}.collapse{width:18px}.heading .count{display:none}}
-.plot-labels{grid-auto-rows:17px}.token-cell{text-align:right}.rowgrid{grid-template-columns:74px 71px minmax(0,1fr) 60px 61px}
+.plot-labels{grid-auto-rows:17px}.token-cell{text-align:right}.rowgrid{grid-template-columns:var(--event-no-width,32px) 74px 71px minmax(0,1fr) 60px 61px}
 @media(min-width:791px){.event-row{font-size:13px}.kind{font-size:12px}.table-head{font-size:11px}.contentcell .nam,.tool .snippet,.num,.duration{font-size:12px}.detail-path,.detail-stats dt{font-size:12px}.code{font-size:12.5px}.plot-labels span{font-size:11px}}
-@media(max-width:1150px){.token-cell{display:none}.rowgrid{grid-template-columns:61px 58px minmax(0,1fr) 53px}}
-@media(max-width:550px){.rowgrid{grid-template-columns:42px 46px minmax(0,1fr) 40px}}
+@media(max-width:1150px){.token-cell{display:none}.rowgrid{grid-template-columns:var(--event-no-width,32px) 61px 58px minmax(0,1fr) 53px}}
+@media(max-width:550px){.rowgrid{grid-template-columns:var(--event-no-width,32px) 42px 46px minmax(0,1fr) 40px}}
 .zoom-tools{display:flex;align-items:center;gap:5px}.zoom-tools .caption{margin-right:3px}.zoom-btn{border:1px solid var(--line);border-radius:4px;color:var(--secondary);font-size:10px;padding:1px 5px;min-height:19px;line-height:1}.zoom-btn:hover:not(:disabled){background:var(--pale);color:var(--accent)}#range-overlay{position:absolute;top:0;bottom:17px;background:color-mix(in srgb,var(--accent) 12%,transparent);border-inline:1px solid var(--accent);pointer-events:none}.plot canvas{touch-action:pan-y}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 :root{--bar-height:63px;--tab-height:42px}
@@ -138,6 +138,14 @@ h1{font-size:clamp(22px,2.1vw,32px);line-height:1.35;letter-spacing:-.047em;font
 #library-list:not(:empty){overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .library-row{display:flex;align-items:center;gap:10px;padding-right:18px}.library-row+.library-row{border-top:1px solid var(--hair)}
 .library-row:hover,.library-row:focus-within{background:var(--soft)}
+.thread-fold{flex:none;display:inline-grid;place-items:center;width:22px;height:26px;padding:0;border-radius:4px;background:transparent;color:var(--muted);font-size:17px;line-height:1}
+.thread-fold:hover,.thread-fold:focus-visible{background:var(--hover);color:var(--ink)}
+.thread-fold[aria-expanded=true] span{transform:rotate(90deg)}
+.thread-children{margin-inline-start:12px;padding-inline-start:5px;border-inline-start:1px solid var(--line)}
+.thread-children .thread-children .thread-children{margin-inline-start:2px;padding-inline-start:2px}
+.thread-children[hidden]{display:none}
+.missing-thread{display:flex;align-items:center;gap:3px;min-height:28px;color:var(--muted);font-size:12px}
+#library-list .thread-fold{margin-inline-start:6px}
 .open-conversation{display:flex;align-items:center;gap:14px;flex:1;min-width:0;border:0;padding:18px 16px 18px 22px;background:transparent;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
 .open-conversation:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 .source-icon{width:40px;height:40px;border-radius:10px}.source-icon .harness-logo{width:24px;height:24px}
@@ -153,6 +161,8 @@ h1{font-size:clamp(22px,2.1vw,32px);line-height:1.35;letter-spacing:-.047em;font
 #back-library{flex:none}.filecrumb{min-width:0}
 @media(max-width:650px){.library-row{padding-right:8px;gap:2px}.open-conversation{padding:12px 8px 12px 12px;flex-wrap:wrap;column-gap:10px;row-gap:3px}.row-time{width:100%;padding-left:50px;font-size:11px}.source-icon{width:36px;height:36px}.row-time{padding-left:46px}.library-empty p{max-width:28em}.actions{flex-shrink:0}#back-library span{display:none}.library-heading{padding-bottom:16px}}
 .chat-turn.cc-status{padding:6px 0}.cc-status .subtle,.chat-turn button.cc-status{font-size:12px;color:var(--muted);text-align:left;white-space:normal;overflow-wrap:anywhere}
+.event-no{font:11px/1.5 var(--mono);font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.chat-turn button.event-no{color:var(--accent);padding:1px 3px;border-radius:3px}.chat-turn button.event-no:hover{text-decoration:underline}.cc-status>.event-no{margin-right:6px}
 </style>
 </head>
 <body>
@@ -274,12 +284,12 @@ h1{font-size:clamp(22px,2.1vw,32px);line-height:1.35;letter-spacing:-.047em;font
       <section class="panel ledger">
         <div class="ledger-toolbar"><div class="heading"><i data-icon="ledger"></i><h2>事件记录</h2><span class="count" id="count"></span></div>
           <div class="ledger-actions">
-            <label class="search"><i data-icon="search"></i><input id="search" type="search" aria-label="搜索事件" placeholder="搜索事件或工具"><kbd>/</kbd></label>
+            <label class="search"><i data-icon="search"></i><input id="search" type="search" aria-label="搜索事件" placeholder="搜事件、工具或 #序号"><kbd>/</kbd></label>
             <label class="filter" title="筛选事件类型"><i data-icon="filter"></i><select id="filter" aria-label="筛选事件类型"><option value="">全部类型</option></select></label>
             <button class="iconbtn collapse" id="collapse" title="折叠全部轮次" aria-label="折叠全部轮次"><i data-icon="fold"></i></button>
           </div>
         </div>
-        <div class="table-head rowgrid" aria-hidden="true"><span>相对时间</span><span>类型</span><span>事件</span><span class="token-cell">Tokens</span><span>耗时</span></div>
+        <div class="table-head rowgrid" aria-hidden="true"><span>序号</span><span>相对时间</span><span>类型</span><span>事件</span><span class="token-cell">Tokens</span><span>耗时</span></div>
         <div id="rows" class="rows" role="region" aria-label="事件列表"></div>
         <div class="pager" id="pager" hidden></div>
       </section>
@@ -447,7 +457,7 @@ function usageOf(u,source) {
   if (!isObj(u)) return null;
   const input=firstNumber(u.inputTokens,u.input_tokens,u.input), output=firstNumber(u.outputTokens,u.output_tokens,u.output);
   const read=firstNumber(u.cacheReadTokens,u.cache_read_input_tokens,u.cacheRead,u.cached_input_tokens);
-  const write=firstNumber(u.cacheWriteTokens,u.cache_creation_input_tokens,u.cacheWrite);
+  const write=firstNumber(u.cacheWriteTokens,u.cache_creation_input_tokens,u.cache_write_input_tokens,u.cacheWrite);
   const total=firstNumber(u.totalTokens,u.total_tokens) ?? sumKnown(source==="claude" || source==="pi" ? [input,output,read,write] : [input,output]);
   return total===null ? null : {input,output,read,write,total};
 }
@@ -557,11 +567,12 @@ function harnessRuntime(groups,lifecycle,workByTurn,source){
       budget-=portion;
     }
   }
-  let total=mergedRanges(intervals).reduce((sum,[a,b])=>sum+(b-a),0);
+  const ranges=mergedRanges(intervals);
+  let total=ranges.reduce((sum,[a,b])=>sum+(b-a),0);
   // Without a wall-clock anchor multiple reported durations may overlap.
   if(unplaced.length && (measured || unplaced.length>1))partial=true;
   for(const ms of unplaced)total=Math.max(total,ms);
-  return {ms:measured || unplaced.length?total:null,estimated,partial};
+  return {ms:measured || unplaced.length?total:null,estimated,partial,ranges};
 }
 function findGaps(times,spans) {
   const gaps=[];
@@ -737,6 +748,171 @@ function claudeUserEntry(v){
   if(v.promptSource==="system")return {status:"系统提示",automatic:!!v.turnPosition};
   return null;
 }
+// A task name can be reused. Only a spawn call with a recorded child thread ID
+// establishes which child received its arguments.
+function codexSpawnTasks(input){
+  const parentId=input.rows[0]?.v.payload?.id;
+  if(input.source!=="codex" || !parentId)return [];
+  const calls=new Map(),targets=new Map(),tasks=new Map();
+  let owner=parentId;
+  for(const {v,n,record} of input.rows){
+    const p=v.payload;
+    if(record<=1)continue;
+    if(v.type==="session_meta"){owner=p?.id;continue;}
+    if(owner!==parentId || !p)continue;
+    if(v.type==="response_item" && p.type==="function_call" && p.call_id &&
+        /^(?:(?:collaboration|multi_agent|functions)[.:]+)?spawn_agent$/.test(p.name)){
+      const args=parsed(p.arguments),message=args?.message;
+      const body=typeof message==="string"?message:Array.isArray(args?.items) && args.items.length &&
+        args.items.every(b=>b?.type==="text" && typeof b.text==="string")?args.items.map(b=>b.text).join("\n"):null;
+      if(!body?.trim())continue;
+      const sealed=/^gAAAA[A-Za-z0-9_-]{60,}={0,2}$/.test(body.trim());
+      calls.set(p.call_id,{parentId,callId:p.call_id,line:n,...(sealed?{encrypted:true}:{body})});
+    }else if(v.type==="event_msg" && p.type==="item_completed" && p.item?.type==="SubAgentActivity" && p.item.kind==="started"){
+      bind(p.item.id,p.item.agent_thread_id);
+    }else if(v.type==="event_msg" && p.type==="collab_agent_spawn_end"){
+      bind(p.call_id,p.new_agent_thread_id);
+    }else if(v.type==="response_item" && p.type==="function_call_output" && calls.has(p.call_id)){
+      bind(p.call_id,parsed(p.output)?.agent_id);
+    }
+  }
+  function bind(call,id){
+    if(typeof call!=="string" || typeof id!=="string" || !id)return;
+    targets.set(call,targets.has(call) && targets.get(call)!==id?null:id);
+  }
+  for(const [callId,task] of calls){
+    const childId=targets.get(callId);
+    if(childId)tasks.set(childId,tasks.has(childId)?null:{...task,childId});
+  }
+  return [...tasks.values()].filter(Boolean);
+}
+function validSpawnTask(task,parentId,childId){
+  return task && task.parentId===parentId && task.childId===childId && typeof task.callId==="string" &&
+    Number.isSafeInteger(task.line) && task.line>0 &&
+    (typeof task.body==="string"?!!task.body.trim():task.body==null && task.encrypted===true);
+}
+function betterSpawnTask(task,prior){
+  return !!task && (!prior || (!prior.body && !!task.body && prior.callId===task.callId && prior.parentId===task.parentId && prior.childId===task.childId));
+}
+function sumTokenUsage(items){
+  if(!items.length)return null;
+  // A missing breakdown in one thread makes that component of the sum unknown.
+  return Object.fromEntries(["input","output","read","write","total"].map(k=>
+    [k,items.every(u=>firstNumber(u[k])!==null)?items.reduce((sum,u)=>sum+u[k],0):null]));
+}
+function codexTokenThread(input,meta,samplesOut){
+  const children=new Map(),spawnCalls=new Set(),responses=new Set(),embedded=new Map();
+  let cumulative=null,perResponse=null,legacy=null,legacyParts=null;
+  const history={cumulative:[],perResponse:[],legacy:[],legacyParts:[]};
+  function sample(series,row,usage){
+    if(!samplesOut || usage?.total==null)return;
+    const time=rawTime(row.v),points=history[series];
+    if(time!==null && usage.total!==points.at(-1)?.total)points.push({time,total:usage.total});
+  }
+  const child=(id,label)=>{
+    if(typeof id==="string" && id && id!==meta.id)children.set(id,label || children.get(id) || id);
+  };
+  for(const row of input.rows){
+    const {v,record}=row;
+    if(record<=0)continue; // The portable fork marker gives inherited rows non-positive record numbers.
+    const p=v.payload;
+    if(!p)continue;
+    if(p.thread_id && p.thread_id!==meta.id){
+      if(v.type==="token_usage_record" || p.type==="token_count" || p.item?.type==="SubAgentActivity" || p.type==="collab_agent_spawn_end"){
+        if(!embedded.has(p.thread_id))embedded.set(p.thread_id,[]);
+        embedded.get(p.thread_id).push(row);
+      }
+      continue;
+    }
+    if(v.type==="token_usage_record"){
+      const snapshot=usageOf(p.thread_token_usage,"codex"),response=usageOf(p.usage,"codex");
+      if(snapshot && (!cumulative || snapshot.total>=cumulative.total))cumulative=snapshot;
+      if(p.response_id && (response || snapshot) && !responses.has(p.response_id)){
+        responses.add(p.response_id);
+        if(response && !cumulative)perResponse=perResponse?sumTokenUsage([perResponse,response]):response;
+        else if(response && !snapshot)cumulative=sumTokenUsage([cumulative,response]);
+      }
+      sample("cumulative",row,cumulative);
+      sample("perResponse",row,perResponse);
+    }else if(v.type==="event_msg"){
+      if(p.type==="token_count"){
+        const total=usageOf(p.info?.total_token_usage,"codex"),last=usageOf(p.info?.last_token_usage,"codex");
+        if(total)legacy=total;
+        else if(last)legacyParts=legacyParts?sumTokenUsage([legacyParts,last]):last;
+        sample("legacy",row,legacy);
+        sample("legacyParts",row,legacyParts);
+      }else if(p.type==="item_completed" && p.item?.type==="SubAgentActivity" && p.item.kind==="started")
+        child(p.item.agent_thread_id,p.item.agent_path);
+      else if(p.type==="collab_agent_spawn_end")child(p.new_agent_thread_id,p.new_agent_nickname);
+    }else if(v.type==="response_item"){
+      if(p.type==="function_call" && /^(?:(?:collaboration|multi_agent|functions)[.:]+)?spawn_agent$/.test(p.name) && p.call_id)spawnCalls.add(p.call_id);
+      else if(p.type==="function_call_output" && spawnCalls.has(p.call_id)){
+        const result=parsed(p.output);child(result?.agent_id,result?.agent_nickname);
+      }
+    }
+  }
+  const spawn=meta.source?.subagent?.thread_spawn;
+  const usage=cumulative || (perResponse && (!legacy || perResponse.total>=legacy.total)?perResponse:legacy) || legacyParts;
+  if(samplesOut && usage){
+    const points=usage===cumulative?history.cumulative:usage===legacy?history.legacy:usage===perResponse?history.perResponse:history.legacyParts;
+    for(const point of points)samplesOut.push(point);
+  }
+  const thread={id:meta.id,label:meta.agent_path || spawn?.agent_path || meta.agent_nickname,
+    parent:!meta.forked_from_id && (spawn || meta.agent_path && meta.agent_path!=="/root" || meta.thread_source==="subagent")?(meta.parent_thread_id || spawn?.parent_thread_id):null,
+    usage,
+    children:[...children].map(([id,label])=>({id,label})),
+    basis:!usage?null:usage===cumulative?"线程累计用量":usage===legacy?"token_count 累计用量":usage===perResponse?"按响应 ID 去重合计":"按已记录用量合计"};
+  // A combined log may carry counters for several threads. Keep only those
+  // reachable via actual spawn records; fork history can also contain foreign IDs.
+  const pending=[...thread.children],seen=new Set([meta.id]);
+  for(let i=0;i<pending.length;i++){
+    const {id,label}=pending[i];
+    if(seen.has(id) || !embedded.has(id))continue;
+    seen.add(id);
+    const node=codexTokenThread({rows:embedded.get(id)},{id,agent_path:label});
+    (thread.embedded ??=[]).push(node);
+    for(const child of node.children)pending.push(child);
+  }
+  return thread;
+}
+function applyCodexTokenTotals(doc,library=[],snapshot=[]){
+  const root=doc.tokenThread;
+  if(!root)return;
+  const variants=new Map(),descendants=new Map(),archived=new Map();
+  const append=(map,key,value)=>{if(!map.has(key))map.set(key,[]);map.get(key).push(value);};
+  const remember=nodes=>{for(const n of Array.isArray(nodes)?nodes:[])if(n && typeof n.id==="string")append(archived,n.id,n);};
+  for(const row of library){
+    const n=row.tokenThread;
+    if(row.source==="codex" && n?.id){
+      append(variants,n.id,n);
+      remember(row.sharedTokenThreads);remember(n.embedded);
+    }
+  }
+  remember(snapshot);remember(root.embedded);
+  for(const n of [...variants.values(),...archived.values()].flat())
+    if(n.parent && n.parent!==n.id)append(descendants,n.parent,{id:n.id,label:n.label});
+  const pending=[{id:root.id,label:root.label}],seen=new Set(),nodes=[];
+  for(let i=0;i<pending.length;i++){
+    const {id,label}=pending[i];
+    if(seen.has(id))continue;
+    seen.add(id);
+    const copies=id===root.id?[root]:variants.get(id) || archived.get(id) || [];
+    const available=copies.filter(n=>firstNumber(n.usage?.total)!==null);
+    const ambiguous=new Set(available.map(n=>n.usage.total)).size>1;
+    const chosen=available[0] || copies[0];
+    const edges=new Map();
+    for(const n of copies)for(const c of Array.isArray(n.children)?n.children:[])if(typeof c?.id==="string")edges.set(c.id,c);
+    for(const c of descendants.get(id) || [])if(!edges.has(c.id))edges.set(c.id,c);
+    const children=[...edges.values()];
+    const usage=ambiguous?null:available[0]?.usage;
+    nodes.push({id,label:chosen?.label || label || id,parent:chosen?.parent,children,usage,
+      basis:chosen?.basis,reason:ambiguous?"副本用量不一致":chosen?.reason || (!chosen?"缺少子日志":!usage?"日志未记录用量":null)});
+    for(const c of children)if(!seen.has(c.id))pending.push(c);
+  }
+  doc.tokenNodes=nodes;
+  doc.tokenPartial=nodes.some(n=>!n.usage);
+  doc.usage=sumTokenUsage(nodes.filter(n=>n.usage).map(n=>n.usage));
+}
 function normalise(input,entry,leaf,position,exactLeaf=false) {
   const {source,rows,bad}=input, trace={source,meta:{},events:[],usage:null,bad,counts:new Map(),ids:new Map(),name:entry.name};
   if(!("tree" in input))input.tree=["pi","claude"].includes(source)?conversationTree(rows,source):null;
@@ -746,6 +922,8 @@ function normalise(input,entry,leaf,position,exactLeaf=false) {
   const records=source==="antigravity"?antigravitySteps(rows):branchRows(rows,tree,trace.leaf), usageMap=new Map(),calls=new Map(),externalTurns=new Map();
   const explicitCalls=new Set(),codexRequests=new Set(),codexOutputs=new Set(), starts=new Map(),usageOwners=new Map();
   const codexMessages=source==="codex"?codexMessageMirrors(records):null,completedTools=new Map();
+  const codexGoals=new Map();
+  let pendingGoal=null;
   const claudePromptTurns=new Map(),claudeCommands=new Map(),claudeTurns=new Map();
   const claudeKey=(v,id)=>JSON.stringify([v.sessionId ?? null,id]);
   if(source==="claude")for(const {v} of records){
@@ -898,7 +1076,7 @@ function normalise(input,entry,leaf,position,exactLeaf=false) {
       if(id!=null && codexOutputTypes.has(p.type))codexOutputs.add(id);
     }
   }
-  let latestCodexTotal=null,previousPrune=null,antigravityCalls=[];
+  let previousPrune=null,antigravityCalls=[];
   for(const item of records) {
     row=item;rowEventIndex=0;const v=row.v,type=v.type ?? "unknown";t=rawTime(v);
     if(t!=null)times.push(t);
@@ -1033,6 +1211,24 @@ function normalise(input,entry,leaf,position,exactLeaf=false) {
       if(type==="compacted"){add("compact","上下文压缩",textOf(p.message) || "上下文已压缩");continue;}
       if(type==="event_msg"){
         const k=p.type;
+        if(k==="thread_goal_updated"){
+          const thread=p.threadId ?? p.goal?.threadId ?? meta.id;
+          const objective=typeof p.goal?.objective==="string"?p.goal.objective:"";
+          const status=p.goal?.status;
+          const previous=codexGoals.get(thread);
+          if(!objective.trim())continue;
+          codexGoals.set(thread,{objective,status});
+          if(previous?.objective===objective){
+            if(status && status!==previous.status){
+              const label=({active:"目标已恢复",paused:"目标已暂停",complete:"目标已完成",completed:"目标已完成"})[status] || "目标状态 · "+status;
+              add("system",label,label,{chatStatus:label});
+            }
+          }else{
+            const event=add("system",previous?"更新目标":"会话目标",objective,{codexGoal:true,promptTitle:short(objective,110)});
+            if(!turn || lifecycle.get(turn)?.ended)pendingGoal=event;
+          }
+          continue;
+        }
         if(k==="item_completed" && isObj(p.item)){
           const i=p.item;
           if(p.turn_id!=null)nativeTurn(p.turn_id);
@@ -1062,7 +1258,10 @@ function normalise(input,entry,leaf,position,exactLeaf=false) {
         if(k==="task_started" || k==="turn_started"){
           if(p.turn_id!=null)nativeTurn(p.turn_id);
           else if(!turn || lifecycle.has(turn))switchTurn(nextTurn+1);
-          recordTurn(turn,row,null,{start:codexBoundary(p.started_at,t),started:true});continue;
+          const byGoal=p.turn_attribution?.turn_trigger==="goal";
+          if(byGoal && pendingGoal)pendingGoal.turn=turn;
+          pendingGoal=null;
+          recordTurn(turn,row,null,{start:codexBoundary(p.started_at,t),started:true,turnTitle:byGoal?"目标自动续跑":null});continue;
         }
         if(["task_complete","turn_complete","turn_completed","turn_aborted"].includes(k)){
           if(p.turn_id!=null && !externalTurns.has(p.turn_id))nativeTurn(p.turn_id);
@@ -1073,11 +1272,6 @@ function normalise(input,entry,leaf,position,exactLeaf=false) {
             duration:firstNumber(p.duration_ms),ended:true
           });
           if(p.turn_id==null || p.turn_id===codexTurn)codexTurn=null;
-        }
-        if(k==="token_count"){
-          const u=usageOf(p.info?.total_token_usage,source);
-          if(u) latestCodexTotal=u;
-          else if(p.info?.last_token_usage) noteUsage(String(row.n),p.info.last_token_usage);
         }
         if(k==="user_message" || k==="agent_message"){
           const role=k==="user_message"?"user":"assistant";
@@ -1107,7 +1301,25 @@ function normalise(input,entry,leaf,position,exactLeaf=false) {
         message("thought",textOf(content)?content:[...list(mirror?.summary_text),...list(mirror?.raw_content)]);
       } else if(p.type==="agent_message"){
         const author=[p.author,p.recipient].filter(Boolean).join(" → ") || "子代理";
-        add("agent",author,textOf(p.content),{origin:"agent_message",images:imagesOf(p.content)});
+        const parts=list(p.content),plain=textOf(p.content);
+        const encrypted=parts.some(b=>b?.type==="encrypted_content");
+        let text=encrypted?parts.map(b=>b?.type==="encrypted_content"?"〔此段正文已加密〕":textOf(b)).filter(Boolean).join("\n"):plain;
+        const assignment=p.recipient && p.recipient===(meta.agent_path ?? meta.source?.subagent?.thread_spawn?.agent_path) &&
+          /^Message Type: (?:NEW_TASK|FOLLOWUP_TASK)\r?\n(?:Task name:[^\n]*\n)?(?:Sender:[^\n]*\n)?Payload:[ \t]*\r?\n([\s\S]*)$/.exec(plain);
+        let promptTitle=assignment?short(assignment[1],110) || "子代理任务 · "+p.recipient:"",taskSource;
+        if(assignment && plain.startsWith("Message Type: NEW_TASK") && !trace.taskParent && (encrypted || !assignment[1].trim())){
+          trace.taskParent=meta.parent_thread_id ?? meta.source?.subagent?.thread_spawn?.parent_thread_id;
+          const task=entry.spawnTask;
+          if(trace.taskParent && validSpawnTask(task,trace.taskParent,meta.id)){
+            trace.spawnTask=task;
+            if(task.body){
+              text=plain.slice(0,plain.length-assignment[1].length)+task.body;
+              promptTitle=short(task.body,110);
+            }
+            taskSource=(task.body?"任务正文来自父会话":encrypted?"父会话中的任务正文也已加密":"父会话中的任务正文已加密")+" · spawn_agent · JSONL 第 "+task.line+" 行 · "+task.callId;
+          }
+        }
+        add("agent",author,text,{origin:"agent_message",images:imagesOf(p.content),promptTitle,taskSource});
       } else if(codexRequestTypes.has(p.type)) {
         const e=addCall(p.call_id ?? p.id,p.name ?? p.type,p.arguments ?? p.input ?? p.action);
         if(p.status==="completed")e.status="completed";
@@ -1176,8 +1388,31 @@ function normalise(input,entry,leaf,position,exactLeaf=false) {
       }else blocks(m,{usage,usageKey:v.id ?? row.n,model:m.model});
     }
   }
+  // A native goal update can precede or follow its matching /goal command.
+  if(codexGoals.size){
+    const pending=new Map(),mirrors=new Set();
+    const objective=e=>e.text.replace(/^\/goal(?:\s+|$)/,"").trim().replace(/\r\n/g,"\n");
+    for(const e of events){
+      if(!e.codexGoal && !(e.kind==="user" && /^\/goal(?:\s|$)/.test(e.text)))continue;
+      const other=pending.get(e.turn);
+      if(other && other.kind!==e.kind && objective(other)===objective(e)){
+        const goal=e.codexGoal?e:other,human=e.codexGoal?other:e;
+        human.lines.push(...goal.lines);
+        mirrors.add(goal);trace.ids.delete(goal.id);pending.delete(e.turn);
+      }else pending.set(e.turn,e);
+    }
+    if(mirrors.size){
+      let kept=0;
+      for(const e of events)if(!mirrors.has(e))events[kept++]=e;
+      events.length=kept;
+    }
+  }
   if(usageMap.size){aggregate={};for(const k of ["input","output","read","write","total"]) aggregate[k]=sumKnown([...usageMap.values()].map(x=>x[k]));}
-  trace.usage=latestCodexTotal ?? aggregate;
+  trace.usage=aggregate;
+  if(source==="codex"){
+    trace.tokenThread=codexTokenThread(input,meta,trace.tokenSamples=[]);
+    applyCodexTokenTotals(trace,[],entry.tokenThreads);
+  }
   for(const e of events){
     if(e.kind!=="tool")continue;
     const completed=completedTools.get(e.callId);
@@ -1225,7 +1460,7 @@ function normalise(input,entry,leaf,position,exactLeaf=false) {
   for(const e of events) {
     if(!turns.has(e.turn)) turns.set(e.turn,{n:e.turn,events:[],title:"",status:lifecycle.get(e.turn)?.status || "未记录结束"});
     const g=turns.get(e.turn);g.events.push(e);
-    if(e.kind==="user" && !g.title)g.title=short(e.text,110);
+    if(!g.title && (e.kind==="user" || e.promptTitle))g.title=e.promptTitle || short(e.text,110);
     if(e.automatic && !g.title)g.title=e.chatStatus;
     if(e.start!=null)times.push(e.start);
     if(e.end!=null)times.push(e.end);
@@ -1236,6 +1471,7 @@ function normalise(input,entry,leaf,position,exactLeaf=false) {
   }
   events.forEach((e,i)=>{e.index=i;});
   trace.groups=[...turns.values()].sort((a,b)=>a.n-b.n);
+  for(const g of trace.groups)if(!g.title)g.title=lifecycle.get(g.n)?.turnTitle || "";
   if(source==="claude" && rows.some(r=>r.v.subtype==="turn_duration" && r.v.parentUuid)){
     // A turn_duration annotation may sit alongside the next branch rather than on its path.
     const messageTurns=new Map();
@@ -1246,7 +1482,8 @@ function normalise(input,entry,leaf,position,exactLeaf=false) {
         recordTurn(messageTurns.get(v.parentUuid),r,"已完成",{end:rawTime(v),duration:v.durationMs,ended:true});
     }
   }
-  trace.runtime=harnessRuntime(trace.groups,lifecycle,workByTurn,source);
+  const {ranges:runtimeRanges,...runtime}=harnessRuntime(trace.groups,lifecycle,workByTurn,source);
+  trace.runtime=runtime;trace.runtimeRanges=runtimeRanges;
   trace.unfinishedTurns=trace.groups.filter(g=>lifecycle.get(g.n)?.started && !lifecycle.get(g.n).ended).map(g=>g.n);
   for(const [start,end] of protectedSpans)times.push(start,end);
   times.sort((a,b)=>a-b);
@@ -1267,7 +1504,10 @@ function normalise(input,entry,leaf,position,exactLeaf=false) {
   if(source==="codex" && meta.forked_from_id){
     const boundary=events.findLast(e=>e.forkBoundary)?.index;
     const marked=inheritedCount(rows[1]?.v)!==null;
-    if(marked || boundary!=null)forkPrompt=events.find(e=>e.kind==="user" && (!marked || e.lines[0].record>1) && (boundary==null || e.index>boundary))?.text;
+    if(marked || boundary!=null){
+      const local=events.find(e=>(e.kind==="user" || e.promptTitle) && (!marked || e.lines[0].record>1) && (boundary==null || e.index>boundary));
+      forkPrompt=local?.promptTitle || local?.text;
+    }
   }
   trace.opening=short(forkPrompt,110) || (source==="claude"?short(events.find(e=>e.kind==="user")?.text,110):trace.groups.find(g=>g.title)?.title) || "";
   trace.title=meta.title || trace.opening || (entry.label && !/^主会话$/.test(entry.label)?entry.label:meta.id) || entry.name;
@@ -1463,7 +1703,9 @@ function summary(){
   document.title=short(title,55)+" · Trajectory Desk";
   const date=clockValue(m.createdAt ?? m.timestamp) ?? trace.min;
   $("identity-meta").innerHTML=metaLine("calendar",dateTime(date))+metaLine("folder",m.cwd)+metaLine("cpu",m.model);
-  const metrics=[["轮次",nfmt(trace.groups.filter(g=>g.n>0).length)],["工具调用",nfmt(trace.events.filter(e=>e.kind==="tool" && e.invoked).length)],["记录跨度",interval(trace.span)],["运行时长",runtimeValue(trace.runtime),runtimeNote(trace.runtime,trace.unfinishedTurns)],[trace.tree?"分支 Tokens":"总 Tokens",nfmt(trace.usage?.total)]];
+  const family=trace.tokenNodes?.length>1,tokenLabel=family?(trace.tokenPartial?"已知 Tokens":"总 Tokens（含子代理）"):trace.tree?"分支 Tokens":"总 Tokens";
+  const tokenNote=family?"当前线程及下属子代理按线程 ID 各计一次。明细见「会话信息」。":trace.tokenThread?.basis;
+  const metrics=[["轮次",nfmt(trace.groups.filter(g=>g.n>0).length)],["工具调用",nfmt(trace.events.filter(e=>e.kind==="tool" && e.invoked).length)],["记录跨度",interval(trace.span)],["运行时长",runtimeValue(trace.runtime),runtimeNote(trace.runtime,trace.unfinishedTurns)],[tokenLabel,nfmt(trace.usage?.total),tokenNote]];
   $("metrics").innerHTML=metrics.map(([k,v,note])=>'<div class="metric"'+(note?' title="'+esc(note)+'"':'')+'><dl><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></dl></div>').join("");
   $("session-label").hidden=book.entries.length<2;$("session").innerHTML=book.entries.map((e,i)=>'<option value="'+i+'">'+esc(e.label || e.name)+'</option>').join("");$("session").value=String(active);
   $("branch-label").hidden=(trace.tree?.leaves.length ?? 0)<2;
@@ -1474,9 +1716,12 @@ function showView(v,follow=true){
   const previous=view;
   const fromChat=follow && previous==="chat" && v==="trace"?visibleChatEvent():null;
   view=v;closeDrawer();
-  for(const a of ["trace","chat","info"]){$(a+"-view").hidden=a!==v;const btn=$("nav-"+a);if(a===v)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");}
+  for(const btn of document.querySelectorAll(".view-tab[data-view]")){
+    const a=btn.dataset.view;$(a+"-view").hidden=a!==v;
+    if(a===v)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");
+  }
   if(!trace)return;
-  const hideDirectory=v==="info" || !trace.groups.some(g=>g.n>0);
+  const hideDirectory=!["trace","chat"].includes(v) || !trace.groups.some(g=>g.n>0);
   if(hideDirectory || previous!==v)closeTurnDirectory();
   $("turn-rail").hidden=hideDirectory;
   $("reading-layout").classList.toggle("single",hideDirectory);
@@ -1494,6 +1739,17 @@ function showView(v,follow=true){
   }
   if(v==="info")renderInfo();
   else fitActiveTurn();
+  desktop?.workspace?.viewChanged(v);
+}
+function eventNumberLabel(e){return "#"+(e.index+1);}
+function parseEventNumber(query){
+  const match=/^(?:事件\s*)?[#＃]\s*(\d+)$/.exec(query.trim());
+  return match?Number(match[1]):null;
+}
+function eventsAtNumber(events,number){
+  if(number===null)return events;
+  const event=events[number-1];
+  return event?[event]:[];
 }
 function searchString(e){
   if(!e.searchText)e.searchText=[e.title,TYPES[e.kind][0],e.text,e.thinking,e.echoes?.map(x=>x.text).join("\n"),e.callId,e.child,e.status,pretty(e.input),e.versions?e.versions.map(v=>textOf(v.output)||pretty(v.output)).join("\n"):e.hasOutput?(textOf(e.output)||pretty(e.output)):""].join("\n").toLocaleLowerCase();
@@ -1501,12 +1757,14 @@ function searchString(e){
 }
 function matchEvents(){
   const q=query.trim().toLocaleLowerCase();
-  return trace.events.filter(e=>{
+  const number=parseEventNumber(q);
+  const candidates=eventsAtNumber(trace.events,number);
+  return candidates.filter(e=>{
     let matches=!filter || filter===e.kind;
     if(filter==="tool")matches=e.kind==="tool" && !!e.invoked;
     if(filter==="unpaired")matches=e.kind==="tool" && !e.invoked && e.hasOutput;
     if(filter==="error")matches=e.status==="error";
-    return matches && (!q || searchString(e).includes(q));
+    return matches && (number!==null || !q || searchString(e).includes(q));
   });
 }
 function updateFiltered(){
@@ -1524,7 +1782,7 @@ function rowMarkup(e,previous){
   const stepChange=e.step!=null && (previous?.step!==e.step || previous?.turn!==e.turn);
   const type=TYPES[e.kind],ms=when(e),rel=ms==null?"—":interval(ms-trace.min);
   const label=short(e.text,150) || e.title;
-  return '<button type="button" class="event-row rowgrid '+e.kind+'" data-row="'+e.id+'" aria-pressed="'+(e===selected)+'" title="'+esc(label)+'"><span class="num">'+esc(rel)+'</span><span class="kind">'+icon(type[1])+type[0]+'</span><span class="contentcell">'+
+  return '<button type="button" class="event-row rowgrid '+e.kind+'" data-row="'+e.id+'" aria-pressed="'+(e===selected)+'" title="'+esc(label)+'"><span class="event-no">'+eventNumberLabel(e)+'</span><span class="num">'+esc(rel)+'</span><span class="kind">'+icon(type[1])+type[0]+'</span><span class="contentcell">'+
     (stepChange?'<span class="stepmark" title="步骤 '+esc(e.step)+'">S'+esc(e.step)+'</span>':'')+
     (e.parent?'<span class="childmark" title="嵌套调用">↳</span>':'')+
     (e.status==="error"?'<span class="error-mark" aria-label="错误"></span>':'')+
@@ -1727,7 +1985,7 @@ function renderInspector(){
   const e=selected,i=eligible.indexOf(e);copyValues=[];$("prev").disabled=i<=0;$("next").disabled=i<0 || i>=eligible.length-1;
   if(!e){$("inspector-body").innerHTML='<div class="empty">选择一条事件以查看详情</div>';return;}
   const type=TYPES[e.kind],isTool=e.kind==="tool" || e.directShell;
-  const head='<div class="detail-inner"><div class="detail-top"><span class="type-chip '+e.kind+'">'+icon(type[1])+type[0]+'</span>'+(isTool?'<span class="status '+esc(e.status)+'">'+statusLabel(e)+'</span>':'')+'</div><h3 class="detail-title '+(isTool?"mononame":"")+'">'+esc(isTool || e.kind==="agent"?e.title:e.kind==="user"?"用户消息":e.kind==="assistant"?"助手响应":type[0])+'</h3><div class="detail-path">'+turnLabel(e.turn)+(e.step!=null?"　/　步骤 "+esc(e.step):"")+'　/　第 '+(e.index+1)+' 个事件</div></div>';
+  const head='<div class="detail-inner"><div class="detail-top"><span class="type-chip '+e.kind+'">'+icon(type[1])+type[0]+'</span>'+(isTool?'<span class="status '+esc(e.status)+'">'+statusLabel(e)+'</span>':'')+'</div><h3 class="detail-title '+(isTool?"mononame":"")+'">'+esc(isTool || e.kind==="agent"?e.title:e.kind==="user"?"用户消息":e.kind==="assistant"?"助手响应":type[0])+'</h3><div class="detail-path">'+turnLabel(e.turn)+(e.step!=null?"　/　步骤 "+esc(e.step):"")+'　/　事件 '+eventNumberLabel(e)+'</div></div>';
   const tabs='<div class="detail-tabs"><button data-detail="detail" aria-pressed="'+(detailTab==="detail")+'">详情</button><button data-detail="raw" aria-pressed="'+(detailTab==="raw")+'">原始记录</button></div>';
   let body="";
   if(detailTab==="raw"){
@@ -1762,7 +2020,15 @@ function renderInspector(){
       for(const echo of e.echoes || [])body+=section(echo.label,echo.text,false);
     }
     if(e.usage)body+=section("Token 用量",Object.entries({输入:e.usage.input,输出:e.usage.output,缓存读取:e.usage.read,缓存写入:e.usage.write}).filter(([,v])=>v!=null).map(([k,v])=>k+"  "+nfmt(v)).join("\n"));
-    if(e.child){const index=book.entries.findIndex(it=>it.child===e.child);if(index>=0)body+='<button class="subtle" data-child="'+index+'">打开子代理会话 →</button>';}
+    if(e.child){
+      const index=book.entries.findIndex(it=>it.child===e.child);
+      if(index>=0)body+='<button class="subtle" data-child="'+index+'">打开子代理会话 →</button>';
+      else if(!readOnly && trace.source==="codex"){
+        const related=libraryRows.filter(r=>r.identity===JSON.stringify(["session","codex",e.child]));
+        if(related.length===1)body+='<button class="subtle" data-related="'+esc(related[0].id)+'">打开关联会话 →</button>';
+      }
+    }
+    if(e.taskSource)body+=section("任务来源",e.taskSource,false);
     const images=e.versions?.[versionIndex]?.images ?? e.images;
     body+=embeddedImagesMarkup(images);
     if(e.callId)body+='<div class="call-meta">调用 ID　'+esc(e.callId)+(e.parent?'<br>父调用　'+esc(e.parent):'')+'</div>';
@@ -1780,6 +2046,7 @@ $("inspector-body").onclick=async ev=>{
   if(b.dataset.detail){detailTab=b.dataset.detail;renderInspector();}
   if(b.hasAttribute("data-full")){b.previousElementSibling.textContent=copyValues[Number(b.dataset.full)];b.remove();}
   if(b.hasAttribute("data-child"))selectEntry(Number(b.dataset.child));
+  if(!readOnly && b.dataset.related)await openStored(b.dataset.related);
   if(b.hasAttribute("data-copy")){try{await copyText(copyValues[Number(b.dataset.copy)]);b.textContent="已复制";}catch(err){notice(err.message,"error");}}
 };
 
@@ -1992,7 +2259,7 @@ $("timeline").onpointermove=ev=>{
     el.style.left=(Math.min(a,b)*100)+"%";el.style.width=(Math.abs(a-b)*100)+"%";el.hidden=false;$("plot-tip").hidden=true;return;
   }
   const {picked,x}=hit(ev),tip=$("plot-tip");tip.hidden=!picked;
-  if(picked){tip.textContent=TYPES[picked.e.kind][0]+" · "+short(picked.e.title,32)+(elapsed(picked.e)!=null?" · "+interval(elapsed(picked.e)):"");tip.style.left=Math.min(Math.max(0,x+5),Math.max(0,$("timeline").clientWidth-tip.offsetWidth))+"px";}
+  if(picked){tip.textContent=eventNumberLabel(picked.e)+" · "+TYPES[picked.e.kind][0]+" · "+short(picked.e.title,32)+(elapsed(picked.e)!=null?" · "+interval(elapsed(picked.e)):"");tip.style.left=Math.min(Math.max(0,x+5),Math.max(0,$("timeline").clientWidth-tip.offsetWidth))+"px";}
 };
 $("timeline").onpointerleave=()=>$("plot-tip").hidden=true;
 $("timeline").onclick=ev=>{if(skipChartClick){skipChartClick=false;return;}const b=hit(ev).picked;if(b)choose(b.e,{scroll:true,drawer:true});};
@@ -2012,7 +2279,7 @@ function isCodexAgentMessage(e){
 }
 function chatEvents(){
   if(!chatCache){
-    const isMessage=e=>chatKinds.has(e.kind) || e.chatStatus || isCodexAgentMessage(e);
+    const isMessage=e=>chatKinds.has(e.kind) || e.chatStatus || e.codexGoal || isCodexAgentMessage(e);
     const fallback=new Set(trace.groups.filter(g=>g.n>0 && !g.events.some(isMessage)).map(g=>g.events[0]));
     chatCache=trace.events.filter(e=>isMessage(e) || fallback.has(e));
   }
@@ -2037,12 +2304,15 @@ function renderChat(){
   $("chat-count").textContent=nfmt(chatCache.length)+" 条记录";
   $("chat-body").innerHTML=chatCache.slice(chatStart,chatLimit).map(e=>{
     const type=TYPES[e.kind], tool=e.kind==="tool", ms=when(e), msg=tool?e.title:e.text;
+    const number=eventNumberLabel(e);
+    const jump='<button type="button" class="event-no" data-go="'+e.id+'" aria-label="查看事件 '+number+'" title="查看事件详情">'+number+'</button>';
     const echoes=(e.echoes || []).map(x=>'<button class="subtle cc-status" data-go="'+e.id+'">'+esc(x.label+" · "+short(x.text,100))+'</button>').join("");
-    if(e.chatStatus)return '<article class="chat-turn system cc-status" data-chat-id="'+e.id+'"><button class="subtle" data-go="'+e.id+'">'+esc(e.chatStatus+(e.statusSummary?" · "+short(e.statusSummary,100):""))+'</button>'+echoes+'</article>';
+    if(e.chatStatus)return '<article class="chat-turn system cc-status" data-chat-id="'+e.id+'">'+jump+'<button class="subtle" data-go="'+e.id+'">'+esc(e.chatStatus+(e.statusSummary?" · "+short(e.statusSummary,100):""))+'</button>'+echoes+'</article>';
     const inner=tool || e.kind==="thought"?'<details><summary>'+esc(tool?e.title+" · "+statusLabel(e):"思考记录")+'</summary><div class="prose">'+esc(tool?e.text:msg)+'</div><button class="subtle" data-go="'+e.id+'">查看事件详情 →</button></details>':'<div class="prose">'+esc(msg)+'</div>'+(e.thinking?'<details><summary>思考记录</summary><div class="prose">'+esc(e.thinking)+'</div></details>':"");
     const images=trace.source==="codex"?embeddedImagesMarkup(e.images):"";
-    const speaker=isCodexAgentMessage(e)?type[0]+" · "+e.title:type[0];
-    return '<article class="chat-turn '+e.kind+'" data-chat-id="'+e.id+'"><div class="chat-label">'+icon(type[1])+'<b>'+esc(speaker)+'</b><span>'+turnLabel(e.turn)+'</span><time>'+esc(ms==null?"":interval(ms-trace.min))+'</time></div>'+inner+images+echoes+'</article>';
+    const speaker=e.codexGoal?e.title:isCodexAgentMessage(e)?type[0]+" · "+e.title:type[0];
+    const source=e.taskSource?'<small class="filecrumb">'+esc(e.taskSource)+'</small>':"";
+    return '<article class="chat-turn '+e.kind+'" data-chat-id="'+e.id+'"><div class="chat-label">'+jump+icon(type[1])+'<b>'+esc(speaker)+'</b><span>'+turnLabel(e.turn)+'</span><time>'+esc(ms==null?"":interval(ms-trace.min))+'</time></div>'+inner+source+images+echoes+'</article>';
   }).join("") || '<div class="empty">没有可展示的对话消息</div>';
   $("chat-more").innerHTML=chatLimit<chatCache.length?'<button class="subtle" id="more">显示更多消息</button>':"";
 }
@@ -2063,8 +2333,12 @@ function renderInfo(){
   if(trace.truncatedSteps)notes+='<p class="warn-box">Antigravity 在 '+nfmt(trace.truncatedSteps)+' 个步骤中截短了字段。如需完整正文和工具参数，可导入同目录的 transcript_full.jsonl。</p>';
   const items=[["来源",SOURCES[trace.source]],["来源文件",book?.name],["日志条目",current.name],["原始工具返回",trace.counts.get("tool/result")],["压缩后返回",trace.revisions || null],["会话 ID",m.id],["模型",m.model],["提供方",m.provider],["工作目录",m.cwd],["格式版本",m.version],["可读原始记录",nfmt([...trace.counts.values()].reduce((a,b)=>a+b,0))],["活动分支",trace.leaf],["主机本地时间",dateTime(trace.min)]];
   items.push(["运行时长",trace.runtime.ms==null?"未记录":runtimeValue(trace.runtime)+"（"+nfmt(trace.runtime.ms)+" ms）"],["计时依据",runtimeNote(trace.runtime,trace.unfinishedTurns)]);
-  const usage=u?kv([["总 Tokens",u.total],["输入",u.input],["输出",u.output],["缓存读取",u.read],["缓存写入",u.write]]):'<p class="caption">日志没有记录 Token 用量。</p>';
+  const family=trace.tokenNodes?.length>1;
+  let usage=u?kv([[family && trace.tokenPartial?"已知 Tokens":"总 Tokens",u.total],["输入",u.input],["输出",u.output],["缓存读取",u.read],["缓存写入",u.write]].map(([k,v])=>[k,v==null?null:nfmt(v)])):'<p class="caption">日志没有记录 Token 用量。</p>';
+  if(family)usage+='<h3>按线程统计</h3>'+kv(trace.tokenNodes.map((n,i)=>[i?n.label:"当前线程",n.usage?nfmt(n.usage.total):n.reason]));
+  else if(trace.tokenThread?.basis)usage+=kv([["计数依据",trace.tokenThread.basis]]);
   $("info-body").innerHTML=notes+'<div class="info-grid"><div><h3>日志信息</h3>'+kv(items)+'</div><div><h3>Token 用量</h3>'+usage+'</div><div><h3>原始记录类型</h3>'+kv([...trace.counts])+'</div></div>';
+  desktop?.workspace?.showInfo();
 }
 function eventReference(event){
   return event?{anchor:event.anchor,recordAnchor:event.recordAnchor,ordinalAnchor:event.ordinalAnchor,kind:event.kind,callId:event.callId}:null;
@@ -2112,14 +2386,16 @@ function mount(b,i,doc,saved=null){
   const state=saved?.version===1?saved:null;
   viewport=null;foldGaps=state?.foldGaps!==false;dragAnchor=null;skipChartClick=false;$("range-overlay").hidden=true;
   book=b;active=i;current=b.entries[i];trace=doc;versionIndex=0;chatFocus=null;chatCache=null;renderedChat=null;chatStart=0;chatLimit=75;closed.clear();
+  $("reader").style.setProperty("--event-no-width",Math.max(4,String(doc.events.length).length+1)*8+"px");
   query=typeof state?.query==="string"?state.query:"";
   $("search").value=query;$("filter").value=typeof state?.filter==="string"?state.filter:"";
   filter=$("filter").value;eligible=matchEvents();
   let restored=resolveEvent(state?.selection,eligible);
-  if(!restored && trace.source==="claude" && state?.selection && (query || filter)){
+  if(!restored && (trace.source==="claude" || parseEventNumber(query)!==null) && state?.selection && (query || filter)){
     restored=resolveEvent(state.selection,trace.events);
     if(restored){
-      if(query && !searchString(restored).includes(query.trim().toLocaleLowerCase()))query=$("search").value="";
+      if(parseEventNumber(query)!==null)query=$("search").value=eventNumberLabel(restored);
+      else if(query && !searchString(restored).includes(query.trim().toLocaleLowerCase()))query=$("search").value="";
       eligible=matchEvents();
       if(!eligible.includes(restored)){filter=$("filter").value="";eligible=matchEvents();}
     }
@@ -2131,7 +2407,7 @@ function mount(b,i,doc,saved=null){
   viewport=restoreViewport(state?.viewport);
   page=Math.floor(Math.max(0,eligible.indexOf(selected))/PER_PAGE);
   summary();renderTurnDirectory();
-  showView(["trace","chat","info"].includes(state?.view)?state.view:view,false);
+  showView((desktop?["trace","chat","info","task","lab","notes"]:["trace","chat","info"]).includes(state?.view)?state.view:view,false);
   $("rows").scrollTop=0;
   if(state && view==="chat"){
     const anchor=resolveEvent(state.chat,chatEvents()) || chatEvents().find(e=>e.turn===state.turn);
@@ -2150,7 +2426,23 @@ async function materialize(entry) {
   if(typeof entry.text!=="string") entry.text=await entry.read();
   return entry.text;
 }
-async function parseEntry(e,leaf,position,exactLeaf=false){const txt=await materialize(e);e.input ??=readRows(txt);return normalise(e.input,e,leaf,position,exactLeaf);}
+async function parseEntry(e,leaf,position,exactLeaf=false){
+  let parsedDoc;
+  if(!e.input && !e.bytes && e.fetchBytes)e.bytes=await e.fetchBytes();
+  if(!e.input && desktop && e.bytes?.byteLength>=1024*1024){
+    const result=await desktop.workspace.parse(e,leaf,position,exactLeaf);
+    if(result){e.input=result.input;parsedDoc=result.doc;}
+  }
+  e.input ??=readRows(await materialize(e));
+  const priorTask=e.spawnTask;
+  if(!readOnly)await resolveSpawnTask(e,e.input);
+  const target=exactLeaf && leaf?leaf:restoredLeaf(e.input.tree,e.input.rows,leaf,position);
+  const reuse=desktop && e.lastDoc && e.lastDoc.leaf===target && e.lastTask===e.spawnTask;
+  const doc=reuse?e.lastDoc:parsedDoc && priorTask===e.spawnTask?parsedDoc:normalise(e.input,e,leaf,position,exactLeaf);
+  if(desktop){e.lastDoc=doc;e.lastTask=e.spawnTask;}
+  if(!readOnly)applyCodexTokenTotals(doc,libraryRows,e.tokenThreads);
+  return doc;
+}
 async function selectEntry(i,leaf){
   if(!book?.entries[i])return;
   const b=book,token=++generation;notice("正在读取 "+(b.entries[i].label ?? b.entries[i].name));
@@ -2210,7 +2502,7 @@ function snapshotGroups(snapshot,filename) {
        (item.child!=null && typeof item.child!=="string")){
       group.error="HTML 内嵌的日志格式无效。";return;
     }
-    const entry={name:item.name,label:typeof item.label==="string"?item.label:item.name,child:item.child||null,text:item.text};
+    const entry={name:item.name,label:typeof item.label==="string"?item.label:item.name,child:item.child||null,text:item.text,spawnTask:item.spawnTask,tokenThreads:item.tokenThreads};
     if(!entry.child)group.name=entry.label.replace(/ \/ 主会话$/,"");
     if(index===(snapshot.active??0) && (snapshot.position?.version===1 || entry.child || typeof snapshot.leaf==="string")){
       group.bookmark={slot:logSlot(entry),leaf:typeof snapshot.leaf==="string"?snapshot.leaf:null,position:snapshot.position?.version===1?snapshot.position:null};
@@ -2282,7 +2574,7 @@ async function historyAttachments(files){
   return logs;
 }
 async function prepareHarnessLog(entry,group){
-  const text=await materialize(entry),input=readRows(text);
+  const text=await materialize(entry),input=desktop && text.length>=1024*1024?await desktop.workspace.parseRows(text):readRows(text);
   const {source,rows}=input,first=rows[0]?.v,second=rows[1]?.v;
   let check=false,missing=false;
   if(source==="codex" && first?.type==="session_meta"){
@@ -2323,19 +2615,60 @@ async function prepareHarnessLog(entry,group){
     throw error;
   }
 }
+// Keep only the assignments from the last parent; the raw parent log can be tens of MB.
+let cachedSpawnIndex=null;
+async function resolveSpawnTask(entry,input,local=false){
+  if(input.source!=="codex")return;
+  const meta=input.rows[0]?.v.payload,parent=meta?.parent_thread_id ?? meta?.source?.subagent?.thread_spawn?.parent_thread_id;
+  if(!parent || !meta.id || parent===meta.id || !(meta.agent_path || meta.source?.subagent?.thread_spawn?.agent_path))return;
+  const stored=validSpawnTask(entry.spawnTask,parent,meta.id)?entry.spawnTask:null;
+  if(stored?.body)return;
+  try{
+    const family=await readFamily(JSON.stringify(["session","codex",parent]));
+    let task;
+    for(const row of family){
+      const hash=row.manifest?.find(l=>!l.slot)?.hash;
+      if(!hash)return;
+      if(cachedSpawnIndex?.hash!==hash){
+        const item=await savedConversation(row.id);
+        if(item?.summary.manifest?.find(l=>!l.slot)?.hash!==hash)return;
+        const root=bookFrom(item.record,item.summary).entries.find(e=>!logSlot(e));
+        cachedSpawnIndex={hash,tasks:root.input?codexSpawnTasks(root.input):desktop && root.bytes?await desktop.workspace.spawnTasks(root):codexSpawnTasks(readRows(await materialize(root)))};
+      }
+      const candidate=cachedSpawnIndex.tasks.find(t=>t.parentId===parent && t.childId===meta.id);
+      if(!candidate)continue;
+      if(task && (task.callId!==candidate.callId || task.body && candidate.body && task.body!==candidate.body))return;
+      if(betterSpawnTask(candidate,task))task=candidate;
+    }
+    if(betterSpawnTask(task,stored))entry.spawnTask=task;
+    if(local && desktop && !entry.spawnTask?.body){
+      const raw=await window.__TAURI__.core.invoke("read_harness_thread",{provider:"codex",id:parent});
+      const root=raw.entries.find(e=>!e.child);
+      const native=root && codexSpawnTasks(readRows(root.text)).find(t=>t.parentId===parent && t.childId===meta.id);
+      if(native && (!entry.spawnTask || native.body && native.callId===entry.spawnTask.callId))entry.spawnTask=native;
+    }
+  }catch{/* An unavailable parent does not prevent the child log from opening. */}
+}
 async function prepareConversation(group){
-  const logs=[],slots=new Set();
-  let root,hasId=false,bookmark=group.bookmark||null;
+  const logs=[],slots=new Set(),issues=[];
+  let root,spawnTasks=[],hasId=false,bookmark=group.bookmark||null;
   for(const entry of group.entries){
     const slot=logSlot(entry);
     if(slots.has(slot))throw Error("会话中有多个日志使用了相同的子会话路径。");
     slots.add(slot);
     const {text,input}=await prepareHarnessLog(entry,group);
+    if(input.bad.length)issues.push({slot,kind:"bad",count:input.bad.length,lines:input.bad.slice(0,20)});
     if(!slot || slot===bookmark?.slot){
       const saved=slot===bookmark?.slot?bookmark:null;
+      await resolveSpawnTask(entry,input,true);
       const doc=normalise(input,entry,saved?.leaf,saved?.position);
+      if(doc.truncatedSteps)issues.push({slot,kind:"short",count:doc.truncatedSteps});
       if(!slot){
-        root={source:doc.source,nativeId:doc.meta.id,title:String(doc.title||group.name),opening:conversationOpening(doc)};
+        root={source:doc.source,nativeId:doc.meta.id,title:String(doc.title||group.name),opening:conversationOpening(doc),
+          project:group.project || doc.meta.cwd || doc.meta.project || doc.meta.workingDirectory,
+          taskParent:doc.taskParent,spawnTask:doc.spawnTask,tokenThread:doc.tokenThread,
+          sharedTokenThreads:entry.tokenThreads?.length?doc.tokenNodes?.slice(1):undefined};
+        spawnTasks=codexSpawnTasks(input);
         hasId=(typeof root.nativeId==="string" && root.nativeId.trim()!=="") || typeof root.nativeId==="number";
       }
       if(saved?.position){
@@ -2354,7 +2687,9 @@ async function prepareConversation(group){
   const identity=hasId ? ["session",root.source,root.nativeId] : ["content",root.source,
     await digest(JSON.stringify(logs.map(e=>[e.slot,e.hash]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0)))];
   const harnessTitle=displayHarnessTitle(root.source,typeof group.harnessTitle==="string"?group.harnessTitle.trim():undefined,root.title);
-  return {identity:JSON.stringify(identity),title:root.title,opening:root.opening,harnessTitle,source:root.source,name:group.name,logs,bookmark};
+  return {identity:JSON.stringify(identity),title:root.title,opening:root.opening,harnessTitle,source:root.source,name:group.name,logs,bookmark,
+    project:typeof root.project==="string"?root.project:undefined,sourceHint:group.sourceHint,issues,
+    taskParent:root.taskParent,spawnTask:root.spawnTask,spawnTasks,tokenThread:root.tokenThread,sharedTokenThreads:root.sharedTokenThreads};
 }
 function conversationOpening(doc){return doc.opening.toWellFormed();}
 function staleClaudeLabel(s){return /^(?:<command-name>|<local-command-(?:stdout|stderr)>|<task-notification>|\[Request interrupted by user|Goal set:)/.test(s || "");}
@@ -2362,6 +2697,11 @@ function displayHarnessTitle(source,title,parsedTitle){
   return source==="claude" && staleClaudeLabel(title)?parsedTitle:title;
 }
 function displayVersionKey(source){return source==="claude"?"claudeDisplayVersion":source==="codex"?"codexDisplayVersion":null;}
+function displayVersion(source){return source==="codex"?5:1;}
+function needsDisplayLabels(row){
+  const key=displayVersionKey(row.source);
+  return !!key && (row[key] || 0)<displayVersion(row.source);
+}
 let libraryConnection,openDatabase;
 function libraryDB(){
   if(libraryConnection)return libraryConnection;
@@ -2525,17 +2865,26 @@ async function planImport(incoming,family,allowCopy){
 function importSummaryRow(incoming,plan){
   const newTitle=incoming.harnessTitle && incoming.harnessTitle!==(plan.summary?.harnessTitle || plan.summary?.codexTitle);
   const versionKey=displayVersionKey(incoming.source);
-  const refreshLabels=versionKey && (plan.rootChanged || (plan.summary && !plan.summary[versionKey] &&
+  const newTokenSnapshot=incoming.sharedTokenThreads?.length && JSON.stringify(incoming.sharedTokenThreads)!==JSON.stringify(plan.summary?.sharedTokenThreads);
+  const refreshLabels=versionKey && (plan.rootChanged || (plan.summary && (newTokenSnapshot || needsDisplayLabels(plan.summary) || betterSpawnTask(incoming.spawnTask,plan.summary.spawnTask)) &&
     incoming.logs.find(l=>!l.slot)?.hash===plan.summary.manifest.find(l=>!l.slot)?.hash));
-  if(plan.kind==="conflict" || (plan.kind==="duplicate" && !incoming.bookmark && !newTitle && !refreshLabels))return null;
+  const newOrigin=incoming.sourceHint && JSON.stringify(incoming.sourceHint)!==JSON.stringify(plan.summary?.sourceHint);
+  if(plan.kind==="conflict" || (plan.kind==="duplicate" && !incoming.bookmark && !newTitle && !refreshLabels && !newOrigin))return null;
   const row=plan.summary?{...plan.summary}:{id:crypto.randomUUID(),identity:incoming.identity,copy:plan.copy,source:incoming.source,revision:0};
+  if(incoming.sourceHint)row.sourceHint=incoming.sourceHint;
+  if(incoming.project && (!row.project || plan.rootChanged))row.project=incoming.project;
   if(plan.logs){
+    row.issues=incoming.issues;
     if(plan.rootChanged){row.title=incoming.title;row.name=incoming.name;row.opening=incoming.opening;}
     row.updated=Date.now();row.records=plan.logs[0].records;row.children=plan.logs.length-1;
     row.manifest=manifest(plan.logs);
   }
   if(refreshLabels){
-    row.title=incoming.title;row.opening=incoming.opening;row[versionKey]=1;
+    row.title=incoming.title;row.opening=incoming.opening;row[versionKey]=displayVersion(incoming.source);
+    if(incoming.taskParent)row.taskParent=incoming.taskParent;
+    if(incoming.tokenThread)row.tokenThread=incoming.tokenThread;
+    if(incoming.sharedTokenThreads?.length)row.sharedTokenThreads=incoming.sharedTokenThreads;
+    if(betterSpawnTask(incoming.spawnTask,row.spawnTask))row.spawnTask=incoming.spawnTask;
     if(row.harnessTitle)row.harnessTitle=displayHarnessTitle(row.source,row.harnessTitle,incoming.title);
   }
   if(newTitle)row.harnessTitle=incoming.harnessTitle;
@@ -2567,13 +2916,22 @@ async function persistConversation(incoming,allowCopy){
     if(plan.kind==="retry")continue;
     const row=importSummaryRow(incoming,plan);
     const committed=await (store?store.commit:browserCommit)(incoming.identity,family,row,plan.logs);
-    if(committed)return plan.kind;
+    if(committed){
+      if(plan.kind!=="conflict" && incoming.spawnTasks?.length)
+        await updateSpawnChildren(incoming).catch(()=>{}); // Opening a child retries the lookup.
+      return plan.kind;
+    }
   }
 }
 function bookFrom(record,summary){
   const entries=record.readerEntries ??=record.logs.map(e=>({name:e.name,label:e.label,
-    child:e.child,slot:e.slot,read:e.read ?? (()=>rawLog(e.blob))}));
-  return {id:summary.id,name:summary.name,revision:summary.revision,manifest:summary.manifest,customTitle:summary.customTitle,harnessTitle:summary.harnessTitle || summary.codexTitle,entries};
+    child:e.child,slot:e.slot,bytes:e.bytes,fetchBytes:e.fetchBytes,read:e.read ?? (()=>rawLog(e.blob))}));
+  const root=entries.find(e=>!logSlot(e));
+  if(root){
+    if(JSON.stringify(root.spawnTask)!==JSON.stringify(summary.spawnTask))root.spawnTask=summary.spawnTask;
+    root.tokenThreads=summary.sharedTokenThreads;
+  }
+  return {id:summary.id,name:summary.name,revision:summary.revision,manifest:summary.manifest,spawnTask:summary.spawnTask,customTitle:summary.customTitle,harnessTitle:summary.harnessTitle || summary.codexTitle,entries};
 }
 function savedConversation(id){
   if(store)return store.open(id);
@@ -2637,7 +2995,8 @@ async function openAnalysisReference(ref){
   const {group,event}=window.TjDAnalysisContext.locate(ref,analysisSource());
   if(view!=="trace")showView("trace",false);
   if(event){
-    choose(event,{scroll:true});
+    choose(event,{scroll:true,drawer:true});
+    desktop?.workspace?.focusEvidence(ref.focus);
     $("rows").querySelector('[aria-pressed="true"]')?.scrollIntoView({block:"nearest"});
   }else if(group)jumpTurn(group.n);
   else $("reader").scrollIntoView({block:"start"});
@@ -2669,7 +3028,7 @@ const bookmarkOutbox=new Map();
 let importSummary="",importIssues=[],latestCounts=null;
 const importLabels={added:"新增",updated:"更新",duplicate:"重复",conflict:"待处理",unsaved:"未保存",failed:"失败"};
 function countSummary(counts){
-  return Object.entries(counts).filter(([,n])=>n).map(([key,n])=>importLabels[key]+" "+n).join(" · ");
+  return Object.entries(counts).filter(([k,n])=>importLabels[k] && n).map(([key,n])=>importLabels[key]+" "+n).join(" · ");
 }
 let libraryBroadcast;
 try{libraryBroadcast=new BroadcastChannel("harness-trajectory-library-v1");}catch{}
@@ -2733,14 +3092,108 @@ async function readLegacyOpening(row){
 }
 function confirmRemove(row){
   deletion=row;
-  $("delete-message").textContent="将从会话库移除「"+conversationTitle(row)+"」及其阅读位置。原始文件会保留。";
+  $("delete-message").textContent=desktop?"将「"+conversationTitle(row)+"」移入回收站，稍后可以连同标注和侧聊恢复。原始文件会保留。":"将从会话库移除「"+conversationTitle(row)+"」及其阅读位置。原始文件会保留。";
   $("delete-dialog").showModal();
+}
+// Library rows keep their own IDs and bookmarks. Only explicit Codex spawn
+// relationships affect the tree; a fork or an inter-agent message is not a child.
+function conversationForest(rows){
+  const nodes=rows.map(row=>({id:row.id,row,children:[]}));
+  const threads=new Map(),spawnedBy=new Map(),missing=new Map();
+  function add(map,key,node){
+    if(!map.has(key))map.set(key,[]);
+    map.get(key).push(node);
+  }
+  for(const node of nodes){
+    const thread=node.row.tokenThread;
+    if(node.row.source!=="codex" || !thread?.id)continue;
+    add(threads,thread.id,node);
+    for(const child of thread.children || [])add(spawnedBy,child.id,node);
+  }
+  for(const node of nodes){
+    const {row}=node,thread=row.tokenThread;
+    if(row.source!=="codex" || !thread?.id)continue;
+    const claims=spawnedBy.get(thread.id) || [];
+    const declared=thread.parent;
+    const owners=new Set(claims.map(n=>n.row.tokenThread.id));
+    const id=declared || (owners.size===1 && owners.values().next().value);
+    if(!id || id===thread.id)continue;
+    const direct=claims.filter(n=>n.row.tokenThread.id===id);
+    const candidates=direct.length?direct:threads.get(id);
+    // When two saved copies describe the same native parent, display the
+    // child once, preferring the original among the copies that claim it.
+    let parent=candidates?.find(n=>n.row.id===row.archiveParentId) || candidates?.find(n=>!n.row.copy) || candidates?.[0];
+    if(!parent){
+      if(!missing.has(id))missing.set(id,{id:"missing-codex-"+id,nativeId:id,children:[]});
+      parent=missing.get(id);
+    }
+    let ancestor=parent;
+    while(ancestor && ancestor!==node)ancestor=ancestor.parent;
+    if(ancestor)continue;
+    node.parent=parent;parent.children.push(node);
+  }
+  // Preserve the caller's sorting for siblings and for top-level groups.
+  const roots=[],seen=new Set();
+  for(const node of nodes){
+    const root=node.parent && !node.parent.row?node.parent:node;
+    if(root.parent || seen.has(root))continue;
+    roots.push(root);seen.add(root);
+  }
+  return {roots,subagents:nodes.filter(n=>n.parent).length};
+}
+const threadFoldsKey="trajectory-folded-threads";
+let foldedThreads=new Set();
+try{
+  const saved=JSON.parse(localStorage.getItem(threadFoldsKey));
+  if(Array.isArray(saved))foldedThreads=new Set(saved.filter(id=>typeof id==="string"));
+}catch{}
+let lastThreadQuery="",searchThreadFolds=new Set();
+function renderThreads(list,rows,makeRow,query="",forest){
+  const {roots,subagents}=forest || conversationForest(rows);
+  if(query!==lastThreadQuery){lastThreadQuery=query;searchThreadFolds.clear();}
+  const folds=query?searchThreadFolds:foldedThreads;
+  let matches=0;
+  function append(node,host,showAll=false){
+    const {row}=node,label=row?conversationTitle(row):"主对话未导入";
+    const match=!query || [label,row?.tokenThread?.label,node.nativeId,desktop?.workspace?.project(row)].some(s=>typeof s==="string" && s.toLocaleLowerCase().includes(query));
+    if(!node.children.length){
+      if(row && (showAll || match)){matches++;host.append(makeRow(row,!!node.parent));}
+      return;
+    }
+    const nested=document.createDocumentFragment();
+    for(const child of node.children)append(child,nested,showAll || match);
+    if(!showAll && !match && !nested.childElementCount)return;
+    if(row)matches++;
+    const line=row?makeRow(row,!!node.parent):document.createElement("div");
+    if(!row){line.className="missing-thread";line.textContent=label;line.title=label+" · "+node.nativeId;}
+    if(!nested.childElementCount){host.append(line);return;}
+    const group=document.createElement("div"),children=document.createElement("div"),fold=document.createElement("button");
+    group.className="thread-group";children.className="thread-children";children.id="thread-children-"+node.id;
+    children.setAttribute("role","group");children.setAttribute("aria-label",label+"的子代理");
+    fold.type="button";fold.className="thread-fold";fold.id="thread-fold-"+node.id;
+    fold.setAttribute("aria-controls",children.id);
+    const arrow=document.createElement("span");arrow.textContent="›";arrow.setAttribute("aria-hidden","true");fold.append(arrow);
+    function update(){
+      children.hidden=folds.has(node.id);
+      fold.setAttribute("aria-expanded",String(!children.hidden));
+      fold.title=(children.hidden?"展开":"收起")+"「"+label+"」的子代理（"+node.children.length+"）";
+      fold.setAttribute("aria-label",fold.title);
+    }
+    fold.onclick=()=>{
+      if(folds.has(node.id))folds.delete(node.id);else folds.add(node.id);
+      if(!query)try{localStorage.setItem(threadFoldsKey,JSON.stringify([...folds]));}catch{}
+      update();
+    };
+    update();line.prepend(fold);children.append(nested);group.append(line,children);host.append(group);
+  }
+  for(const root of roots)append(root,list);
+  return {subagents,matches};
 }
 function renderLibrary(){
   if(desktop){desktop.render(libraryRows,book?.id);return;}
   const list=$("library-list");
   list.replaceChildren();
-  for(const row of libraryRows){
+  const {subagents}=renderThreads(list,libraryRows,row=>{
     const title=conversationTitle(row);
     const article=document.createElement("article");article.className="library-row";
     const open=document.createElement("button");open.type="button";open.className="open-conversation";
@@ -2756,32 +3209,35 @@ function renderLibrary(){
     const del=document.createElement("button");del.type="button";del.className="iconbtn delete-conversation";del.innerHTML=icon("trash");
     del.title="删除 "+title;del.setAttribute("aria-label",del.title);
     del.onclick=()=>confirmRemove(row);
-    article.append(open,del);list.append(article);
-  }
+    article.append(open,del);return article;
+  });
   const count=libraryRows.length;
-  $("library-count").textContent=count+" 个对话";$("library-count").hidden=!count;
+  $("library-count").textContent=subagents?(count-subagents)+" 个主对话 · "+subagents+" 个子代理":count+" 个对话";$("library-count").hidden=!count;
   $("library-empty").hidden=!!count;
 }
 function staleContents(row){
-  return !!row && book?.id===row.id && row.revision>book.revision && JSON.stringify(book.manifest)!==JSON.stringify(row.manifest);
+  return !!row && book?.id===row.id && row.revision>book.revision &&
+    (betterSpawnTask(row.spawnTask,book.spawnTask) || JSON.stringify(book.manifest)!==JSON.stringify(row.manifest));
 }
 async function saveDisplayLabels(summary,doc){
   const key=displayVersionKey(summary.source);
   const rootHash=summary.manifest?.find(l=>!l.slot)?.hash;
   if(!rootHash || !key)return false;
   const family=await readFamily(summary.identity),row=family.find(r=>r.id===summary.id);
-  if(!row || row[key] || row.manifest?.find(l=>!l.slot)?.hash!==rootHash)return false;
+  if(!row || !(needsDisplayLabels(row) || betterSpawnTask(doc.spawnTask,row.spawnTask)) || row.manifest?.find(l=>!l.slot)?.hash!==rootHash)return false;
   const harnessTitle=displayHarnessTitle(row.source,row.harnessTitle,doc.title);
   const updated={...row,harnessTitle,title:harnessTitle || row.codexTitle || doc.title,opening:conversationOpening(doc),
-    [key]:1,revision:row.revision+1};
+    [key]:displayVersion(row.source),revision:row.revision+1};
+  if(doc.taskParent)updated.taskParent=doc.taskParent;
+  if(doc.tokenThread)updated.tokenThread=doc.tokenThread;
+  if(betterSpawnTask(doc.spawnTask,row.spawnTask))updated.spawnTask=doc.spawnTask;
   return (store?store.commit:browserCommit)(row.identity,family,updated,null);
 }
 let repairingDisplayLabels=false;
 function repairVisibleDisplayLabels(rows){
   if(repairingDisplayLabels)return;
-  const staleLabel=s=>/^(?:<codex_internal_context\b|Side conversation boundary\. Everything before this boundary|Codex persistence verification only\.$)/.test(s || "");
-  const candidates=rows.filter(r=>r.source==="claude"?!r.claudeDisplayVersion && [r.harnessTitle,r.title,r.opening].some(staleClaudeLabel):
-    r.source==="codex" && !r.codexDisplayVersion && (staleLabel(r.title) || staleLabel(r.opening)));
+  const candidates=rows.filter(r=>needsDisplayLabels(r) &&
+    (r.source==="codex" || [r.harnessTitle,r.title,r.opening].some(staleClaudeLabel)));
   if(!candidates.length)return;
   repairingDisplayLabels=true;
   setTimeout(async()=>{
@@ -2790,7 +3246,7 @@ function repairVisibleDisplayLabels(rows){
       for(const row of candidates){
         try{
           const item=await savedConversation(row.id);
-          if(!item || item.summary[displayVersionKey(row.source)])continue;
+          if(!item || !needsDisplayLabels(item.summary))continue;
           const root=bookFrom(item.record,item.summary).entries.find(e=>!logSlot(e));
           if(root && await saveDisplayLabels(item.summary,await parseEntry(root)))changed=true;
         }catch{/* A missing or concurrently edited log can be retried on the next library visit. */}
@@ -2821,13 +3277,18 @@ async function refreshLibrary(){
         book.customTitle=currentRow.customTitle;book.harnessTitle=currentRow.harnessTitle || currentRow.codexTitle;summary();
       }
     }
+    if(book?.id && trace?.tokenThread){
+      const previous=JSON.stringify(trace.tokenNodes);
+      applyCodexTokenTotals(trace,rows,current.tokenThreads);
+      if(JSON.stringify(trace.tokenNodes)!==previous){summary();if(view==="info")renderInfo();}
+    }
     renderLibrary();
     repairVisibleDisplayLabels(rows);
   }catch{
     if(token!==listGeneration)return;
     $("library-empty").hidden=true;
     notice("无法读取本地会话库。仍可添加文件并临时打开。","error");
-  }finally{if(token===listGeneration)$("library").dataset.ready="true";}
+  }finally{if(token===listGeneration){$("library").dataset.ready="true";desktop?.workspace?.ready();}}
 }
 async function showLibrary(focus=false){
   const wasReading=!$("reader").hidden;
@@ -2859,17 +3320,24 @@ async function mountConversation(b,bookmark,token){
 async function openStored(id){
   const token=++generation;
   pendingOpen=null;
+  const indicator=desktop && $("ws-opening");
+  if(indicator)indicator.hidden=true;
   if(desktop && book?.id===id && !staleContents(libraryRows.find(row=>row.id===id)))return true;
   const retained=desktop && book?.id===id?currentBookmark():null;
   const request={id,token};pendingOpen=request;
+  const delay=indicator && setTimeout(()=>{
+    if(token!==generation || request!==pendingOpen)return;
+    const row=libraryRows.find(row=>row.id===id);
+    indicator.textContent="正在打开 · "+(row?short(conversationTitle(row),48):"会话");
+    indicator.dataset.request=String(token);indicator.hidden=false;
+  },120);
   const previousSave=desktop && book?.id?flushReading():null;
   try{
     const item=await savedConversation(id);
     if(token!==generation)return;
     if(!item){await refreshLibrary();notice("这条对话已从会话库中删除。");return;}
     await mountConversation(bookFrom(item.record,item.summary),retained||item.summary.bookmark,token);
-    const key=displayVersionKey(item.summary.source);
-    if(token===generation && key && !item.summary[key]){
+    if(token===generation && (needsDisplayLabels(item.summary) || betterSpawnTask(trace.spawnTask,item.summary.spawnTask))){
       const root=book.entries.find(e=>!logSlot(e));
       const doc=root===current && (!trace.tree || trace.leaf===trace.tree.defaultLeaf)?trace:root && await parseEntry(root);
       if(doc && await saveDisplayLabels(item.summary,doc).catch(()=>false)){announceChange();await refreshLibrary();}
@@ -2878,6 +3346,10 @@ async function openStored(id){
     return token===generation && book?.id===id;
   }catch(err){if(token===generation)notice("打开失败 · "+err.message,"error");}
   finally{
+    if(indicator){
+      clearTimeout(delay);
+      if(indicator.dataset.request===String(token))indicator.hidden=true;
+    }
     if(pendingOpen===request)pendingOpen=null;
     if(desktop && token===generation && staleContents(libraryRows.find(row=>row.id===id)))await refreshLibrary();
   }
@@ -2901,7 +3373,7 @@ $("confirm-delete").onclick=async()=>{
     $("delete-dialog").close();announceChange();
     importSummary="";latestCounts=null;importIssues=importIssues.filter(issue=>issue.item);renderImportFeedback();
     if(book?.id===row.id){book.id=null;await showLibrary();}else await refreshLibrary();
-    notice("已删除「"+conversationTitle(row)+"」。"+(result?.cleanupWarning || ""),result?.cleanupWarning?"error":"info");
+    notice((desktop?"已移入回收站 · ":"已删除")+"「"+conversationTitle(row)+"」。"+(result?.cleanupWarning || ""),result?.cleanupWarning?"error":"info");
     (desktop?($("desktop-sidebar").dataset.compact==="true"?$("library-toggle"):$("library-search")):$("library-list").querySelector("button")||$("empty-add")).focus();
   }catch(err){$("delete-dialog").close();notice("删除失败 · "+err.message,"error");}
   finally{button.disabled=false;}
@@ -2919,6 +3391,7 @@ window.addEventListener("pagehide",flushReading);
 function renderImportFeedback(){
   const el=$("library-feedback");el.replaceChildren();el.hidden=!importSummary && !importIssues.length;
   if(importSummary){const summary=document.createElement("strong");summary.textContent=importSummary;el.append(summary);}
+  if(desktop && latestCounts && importSummary)desktop.workspace.receipt(el,latestCounts,importIssues);
   for(const issue of importIssues){
     const row=document.createElement("div");row.className="import-issue";
     const label=document.createElement("span");label.textContent=issue.name+" · "+issue.message;row.append(label);
@@ -2972,6 +3445,22 @@ function importFailure(counts,name,err,group){
   const text=String(err?.message || err).replace(/^MISSING_HISTORY\|/,"");
   importIssues.push({name,message:"导入失败 · "+text,counts,group});
 }
+async function updateSpawnChildren(item){
+  if(!item.spawnTasks.length)return;
+  const parents=await readFamily(item.identity),hash=item.logs.find(l=>!l.slot)?.hash;
+  if(!parents.some(row=>row.manifest.find(l=>!l.slot)?.hash===hash))return;
+  cachedSpawnIndex={hash,tasks:item.spawnTasks};
+  for(const task of item.spawnTasks){
+    const children=await readFamily(JSON.stringify(["session","codex",task.childId]));
+    for(const child of children){
+      if(child.taskParent!==task.parentId || !betterSpawnTask(task,child.spawnTask))continue;
+      const saved=await savedConversation(child.id);
+      if(!saved)continue;
+      const root=bookFrom(saved.record,saved.summary).entries.find(e=>!logSlot(e));
+      await saveDisplayLabels(saved.summary,await parseEntry(root));
+    }
+  }
+}
 async function importGroup(group,counts,peers=[],previous=null){
   let item;
   try{
@@ -2986,6 +3475,7 @@ async function importGroup(group,counts,peers=[],previous=null){
   try{
     const result=await storeConversation(item);
     counts[result]++;
+    if(desktop)(counts.receipts??=[]).push({identity:item.identity,name:item.name,issues:item.issues,kind:result});
     if(result==="conflict")importIssues.push({kind:result,name:item.name,message:"同一会话 ID 的内容有分歧。",item,counts});
     return result!=="conflict";
   }catch(err){
@@ -3022,7 +3512,7 @@ function loadFiles(files,readGroups=importGroups){
   if(files.length)return enqueueImport(()=>importFiles(files,readGroups));
 }
 function importHarness(record){
-  return loadFiles([record],({name,title,entries})=>[{name,harnessTitle:title,entries}]);
+  return loadFiles([record],({name,title,entries,project,sourceHint})=>[{name,harnessTitle:title,entries,project,sourceHint}]);
 }
 
 $("open").onclick=()=>$("files").click();
@@ -3039,7 +3529,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false);});
 function stem(s){return s.split(/[\\/]/).at(-1).replace(/\.(?:zstd|zst)$/i,"").replace(/\.(?:zip|jsonl|ndjson|json|txt)$/i,"").replace(/[<>:"|?*\u0000-\u001f]/g,"_") || "session";}
 $("save-json").onclick=async()=>{
   menu(false);if(!current)return;const filename=(current.child?stem(current.child)+"-":"")+stem(current.name)+".jsonl";
-  try{await download(new Blob([current.text],{type:"application/x-ndjson;charset=utf-8"}),filename);}catch(err){notice("保存失败 · "+err.message,"error");}
+  try{await download(new Blob([await materialize(current)],{type:"application/x-ndjson;charset=utf-8"}),filename);}catch(err){notice("保存失败 · "+err.message,"error");}
 };
 function readerHtml(template,snapshot){
   const doc=new DOMParser().parseFromString(template,"text/html");
@@ -3052,8 +3542,11 @@ async function saveHtml(withPosition){
   menu(false);if(!book)return;
   const b=book,start=active,branch=trace.leaf;
   const position=withPosition?readingPosition():undefined;
+  if(position && !["trace","chat","info"].includes(position.view))position.view="trace";
   try{
-    const entries=[];for(const e of b.entries)entries.push({name:e.name,label:e.label,child:e.child,text:await materialize(e)});
+    const tokenThreads=trace.tokenNodes?.slice(1);
+    const entries=[];for(const e of b.entries)entries.push({name:e.name,label:e.label,child:e.child,text:await materialize(e),spawnTask:e.spawnTask,
+      tokenThreads:e===b.entries[start] && tokenThreads?.length?tokenThreads:e.tokenThreads});
     const snapshot={mode:"snapshot",name:b.name,harnessTitle:b.harnessTitle || b.codexTitle,entries,active:start,leaf:branch,position,demo:!!b.demo,select:b.demo?demoSelection:undefined};
     const filename=stem(b.name)+(withPosition?"-position.html":"-trajectory.html");
     const html=readerHtml(desktop?await desktop.shareTemplate():browserTemplate,snapshot);
@@ -3064,8 +3557,9 @@ async function saveHtml(withPosition){
 $("save-html").onclick=()=>saveHtml(false);
 $("save-position").onclick=()=>saveHtml(true);
 (async()=>{
-  if(desktop)desktop.init({open:openStored,title:conversationTitle,providerMark,readOpening:readLegacyOpening,remove:confirmRemove,refresh:refreshLibrary,importHarness,
-    analysisSource,analysisAtPointer,readAnalysisSession,openAnalysisReference,
+  if(desktop)desktop.init({open:openStored,title:conversationTitle,renderThreads,providerMark,readOpening:readLegacyOpening,remove:confirmRemove,refresh:refreshLibrary,importHarness,
+    analysisSource,analysisAtPointer,readAnalysisSession,openAnalysisReference,jumpTurn,
+    inspectEvent:(event,raw)=>{choose(event,{scroll:true,drawer:true});if(raw){detailTab="raw";renderInspector();}},
     analysisSessions:()=>libraryRows.map(row=>({id:row.id,title:conversationTitle(row),harness:row.source})),
     home:()=>showLibrary(true),beforeClose:flushBeforeClose,error:message=>notice(message,"error")});
   try{

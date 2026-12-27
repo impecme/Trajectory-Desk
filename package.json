@@ -1,14 +1,16 @@
 {
   "name": "harness-trajectory-viewer",
-  "version": "0.7.5",
+  "version": "1.1.0",
   "private": true,
   "description": "Trajectory Desk 离线 Harness 会话库",
   "scripts": {
     "frontend": "node scripts/build-frontend.mjs",
     "dev": "tauri dev",
     "build": "tauri build --bundles nsis && node scripts/collect-release.mjs",
-    "test": "node --test tests/viewer.test.cjs",
-    "test:desktop": "node --test tests/desktop.test.cjs"
+    "test": "node --test tests/viewer.test.cjs tests/workspace.test.cjs tests/evidence.test.cjs tests/lab.test.cjs tests/library-tools.test.cjs",
+    "test:desktop": "node --test tests/desktop.test.cjs",
+    "package:release": "python scripts/package-release.py",
+    "verify:release": "python scripts/package-release.py --verify"
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.12.6",

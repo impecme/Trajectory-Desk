@@ -61,6 +61,7 @@ window.initAntigravityChat = function ({invoke, save, update, report}) {
     clearTimeout(j.timer);
     const {pending:p,chat,store}=j;
     if (answer) chat.messages.push({q:p.q,a:answer,refs:p.refs,provider:"antigravity-desktop",permission:p.permission,
+      evidence:window.TjDAnalysisContext.receipt(p.evidence,answer),
       desktopRequestId:p.requestId,desktopSessionId:p.sessionId,desktopProjectId:p.projectId,projectName:p.projectName,requestedModel:p.requestedModel});
     delete chat.pendingDesktop;
     const files=chat.draftFiles;
@@ -111,9 +112,9 @@ window.initAntigravityChat = function ({invoke, save, update, report}) {
       if (active(j)) {update(j.chat);schedule(j,j.status==="error"?12000:2500);}
     }
   }
-  async function start(store,chat,{q,refs,prompt,clips,route,model,permission,desktopLinked}) {
+  async function start(store,chat,{q,refs,prompt,clips,route,model,permission,desktopLinked,evidence}) {
     if (!desktopLinked) {report(chat,"请先在设置中开启 Antigravity 桌面联动。");return;}
-    const p={requestId:crypto.randomUUID(),q,refs,permission};
+    const p={requestId:crypto.randomUUID(),q,refs,permission,evidence};
     chat.pendingDesktop=p;chat.draft=q;
     const j=makeJob(store,chat);
     j.status="starting";j.busy=true;update(chat,true);
@@ -135,7 +136,10 @@ window.initAntigravityChat = function ({invoke, save, update, report}) {
       }
       if(!active(j))return;
       const reply=await invoke("begin_antigravity_desktop",{requestId:p.requestId,prompt,clips,...route,permission,desktopLinked,model:selection.bound?null:model || null});
-      if (!active(j)) {await finish(p.requestId);return;}
+      if (!active(j)) {
+        if (!store.invalidated) await finish(p.requestId);
+        return;
+      }
       j.status=reply.mode==="queued"?"queued":"waiting";
       if(rememberRoute(p,reply))await save(store);
     } catch(error) {
@@ -148,6 +152,12 @@ window.initAntigravityChat = function ({invoke, save, update, report}) {
   }
   return {
     start,chatModel,
+    detach(store) {
+      // Recycling a source pauses polling. Restore resumes the saved request.
+      for (const [key,j] of jobs) if (j.store===store) {
+        clearTimeout(j.timer);jobs.delete(key);
+      }
+    },
     async settleForRemoval(store,chat) {
       const j=jobOf(chat);
       if(j?.status==="starting")throw Error("正在投递桌面请求，投递完成后可以删除。");

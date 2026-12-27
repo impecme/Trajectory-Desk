@@ -5,7 +5,7 @@ window.trajectoryDesktop = (() => {
   const collapsed = new Set(), collapsedSearch = new Set();
   let callbacks, rows = [], activeId = null, menuRow = null, renameRow = null, anchor = null;
   const visibilityKey="trajectory-sidebar-visible",foldsKey="trajectory-sidebar-folds",widthKey="trajectory-sidebar-width";
-  let introObserver,introQueue=Promise.resolve(),analysisChat,analysisCatalog="";
+  let introObserver,introQueue=Promise.resolve(),analysisChat,analysisCatalog="",workspace;
   function savePreference(key,value) {
     try{localStorage.setItem(key,JSON.stringify(value));}catch{}
   }
@@ -17,7 +17,18 @@ window.trajectoryDesktop = (() => {
     try { return await window.__TAURI__.core.invoke(name,args); }
     catch(error) { throw new Error(error?.message || String(error)); }
   }
-  const operation = (op, fields={}) => invoke("library_operation",{operation:{op,...fields}});
+  const operation = async (op, fields={}) => {
+    if(op==="recycle"){
+      for(const id of fields.ids){
+        const saved=await operation("readAnalysisChat",{id});
+        if(saved?.data || analysisChat){
+          const chat=analysisChat || (await loadAnalysis()).chat;
+          await chat.settleForRecycle(id);
+        }
+      }
+    }
+    return invoke("library_operation",{operation:{op,...fields}});
+  };
   function unpack(record) {
     return record && {...record,logs:record.logs.map(({text,...log})=>({...log,blob:new Blob([text])}))};
   }
@@ -37,33 +48,49 @@ window.trajectoryDesktop = (() => {
     return saved;
   }
   let bookmarkWrites=Promise.resolve();
-  // Keep at most two recently read conversations, with a combined 48 MiB source-byte budget.
-  const recentReads=new Map(),readerBudget=48*1024*1024;
+  // Entries share the source bytes, parsed rows and most recent branch. Only
+  // reuse them after SQLite confirms the manifest in the same read transaction.
+  const recentReads=new Map(),MiB=1024*1024;
+  function readerBudget(){
+    const memory=navigator.deviceMemory || 8,heap=performance.memory;
+    const normal=memory<=2?64:memory<=4?144:320;
+    if(!heap)return normal*MiB;
+    const fraction=heap.usedJSHeapSize/heap.jsHeapSizeLimit;
+    return Math.min(normal*MiB,Math.floor(heap.jsHeapSizeLimit/(fraction>.76?48:fraction>.55?24:10)));
+  }
+  function trimReaders(){
+    let total=0;
+    for(const item of recentReads.values())total+=item.size;
+    const budget=readerBudget();
+    while(recentReads.size>6 || total>budget){
+      const oldest=recentReads.keys().next().value;
+      total-=recentReads.get(oldest).size;recentReads.delete(oldest);
+    }
+  }
   const utf8=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true});
   async function openReader(id) {
     const prior=recentReads.get(id);
-    const buffer=await invoke("open_reader",{id,knownManifest:prior?.manifest ?? null});
+    const buffer=await invoke("open_reader",{id,knownManifest:prior?.manifest ?? null,lazy:true});
     if(!buffer.byteLength){recentReads.delete(id);return null;}
     const end=buffer.byteLength-4,start=end-new DataView(buffer).getUint32(end,true);
     const {summary,logs,unchanged}=JSON.parse(utf8.decode(new Uint8Array(buffer,start,end-start)));
     let record=prior?.record;
     if(!unchanged){
       let offset=0;
-      record={id,logs:logs.map(([meta,length])=>{
+      record={id,logs:logs.map(([meta,length,deferred])=>{
+        if(length===null){
+          const fetchBytes=async()=>new Uint8Array(await invoke("read_log_slot",{id,slot:meta.slot||"",hash:meta.hash}));
+          return {...meta,deferred,fetchBytes,read:async()=>utf8.decode(await fetchBytes())};
+        }
         const bytes=new Uint8Array(buffer,offset,length);offset+=length;
-        return {...meta,read:()=>utf8.decode(bytes)};
+        return {...meta,bytes,read:()=>utf8.decode(bytes)};
       })};
     }
-    const size=unchanged?prior.size:start;
+    const size=unchanged?prior.size:logs.reduce((sum,[,length,deferred])=>sum+(length??deferred??0),0);
     recentReads.delete(id);
-    if(size<=readerBudget && summary.manifest){
+    if(size<=readerBudget() && summary.manifest){
       recentReads.set(id,{manifest:summary.manifest,record,size});
-      let total=0;
-      for(const item of recentReads.values())total+=item.size;
-      while(recentReads.size>2 || total>readerBudget){
-        const oldest=recentReads.keys().next().value;
-        total-=recentReads.get(oldest).size;recentReads.delete(oldest);
-      }
+      trimReaders();
     }
     return {summary,record};
   }
@@ -73,14 +100,9 @@ window.trajectoryDesktop = (() => {
     body:async (id,rootOnly=false)=>unpack(await operation("body",{id,rootOnly})),
     open:openReader,
     remove:id=>track((async()=>{
-      const saved=await operation("readAnalysisChat",{id}).catch(()=>null);
-      await operation("delete",{id});
-      recentReads.delete(id);
-      try {
-        const chat=analysisChat || (saved?.data && (await loadAnalysis()).chat);
-        await chat?.discardSource(id,saved?.data);
-      }
-      catch(error){return {cleanupWarning:"桌面连接的临时材料未能清理："+error.message};}
+      if(!await flushWorkspace())throw Error("请先保存阅读位置和侧聊。");
+      await operation("recycle",{ids:[id]});
+      await invalidate([id]);
     })()),
     bookmark(id,bookmark) {
       const write=bookmarkWrites.then(()=>operation("bookmark",{id,bookmark}));
@@ -95,6 +117,18 @@ window.trajectoryDesktop = (() => {
       return operation("commit",{identity,expected,summary:summary||null,logs:packed||null});
     }
   };
+  async function flushWorkspace(){
+    const saved=await callbacks.beforeClose();
+    if(saved===false || await analysisChat?.flush()===false)return false;
+    await bookmarkWrites;
+    return true;
+  }
+  async function invalidate(ids,removed=true){
+    for(const id of ids)recentReads.delete(id);
+    if(removed)analysisChat?.invalidate(ids);
+    else analysisChat?.libraryChanged();
+    await workspace?.invalidate(ids);
+  }
   function element(tag,style,text) {
     const el=document.createElement(tag);
     if(style)el.className=style;
@@ -190,16 +224,19 @@ window.trajectoryDesktop = (() => {
     menu.style.left=Math.max(4,Math.min(rect.right-menu.offsetWidth,innerWidth-menu.offsetWidth-6))+"px";
     $("rename-item").focus();
   }
-  function rowElement(row) {
+  function rowElement(row,nested) {
     const label=callbacks.title(row);
+    const path=nested && row.tokenThread?.label;
+    const agent=typeof path==="string" && path.split("/").filter(Boolean).at(-1);
     const item=element("div","session-line");
     item.dataset.id=row.id;
     const open=element("button","session-open");open.type="button";open.title=label;
     open.setAttribute("aria-label","打开 "+label);
     if(row.pinned){const pin=element("span","pin-mark","★");pin.setAttribute("aria-label","已置顶");open.append(pin);}
     const intro=element("span","session-intro");
-    open.append(element("span","session-name",label),intro);
-    showOpening(open,label,row.opening);
+    const caption=agent && !row.customTitle && label==="子代理任务 · "+path?agent:label;
+    open.append(element("span","session-name",caption),intro);
+    showOpening(open,label,agent?(row.customTitle || agent):row.opening);
     if($("desktop-sidebar").dataset.compact==="true" && row.opening==null)introObserver.observe(item);
     open.onclick=()=>callbacks.open(row.id);
     const more=element("button","session-more","···");more.type="button";
@@ -231,11 +268,21 @@ window.trajectoryDesktop = (() => {
     }
   }
   function select(id) {
+    const reveal=id && id!==activeId;
     activeId=id;
+    workspace?.select(id);
     for(const el of $("harness-groups").querySelectorAll(".session-line")){
       const current=el.dataset.id===id;
       el.classList.toggle("active",current);
-      if(current)el.firstChild.setAttribute("aria-current","page");else el.firstChild.removeAttribute("aria-current");
+      const open=el.querySelector(".session-open");
+      if(current)open.setAttribute("aria-current","page");else open.removeAttribute("aria-current");
+      if(current && reveal){
+        const project=el.closest(".project-rows");
+        if(project?.hidden)project.previousElementSibling.click();
+        for(let group=el.closest(".thread-children");group;group=group.parentElement.closest(".thread-children")){
+          if(group.hidden)group.previousElementSibling.querySelector(".thread-fold").click();
+        }
+      }
     }
   }
   function render(nextRows=rows,id=activeId) {
@@ -261,12 +308,10 @@ window.trajectoryDesktop = (() => {
     const focusedGroup=groups.contains(focused)?focused.closest(".harness-group")?.dataset.source:null;
     const focusedRow=focusedGroup && focused.closest(".session-line")?.dataset.id;
     const scroll=groups.scrollTop;
-    let matches=0;
+    let matches=0,subagents=0;
     for(const [source,label] of providers){
       const all=rows.filter(row=>row.source===source);
       all.sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned) || b.updated-a.updated || callbacks.title(a).localeCompare(callbacks.title(b)));
-      const visible=all.filter(row=>callbacks.title(row).toLocaleLowerCase().includes(search));
-      matches+=visible.length;
       const group=element("section","harness-group");group.dataset.source=source;
       const heading=element("button","harness-heading");
       heading.type="button";heading.title=label;heading.setAttribute("aria-label",label+"，"+all.length+" 个对话");
@@ -280,14 +325,18 @@ window.trajectoryDesktop = (() => {
         if(!search)savePreference(foldsKey,[...folds]);
       };
       const items=element("div","session-items");items.id="group-"+source;items.hidden=!expanded;
-      for(const row of visible)items.append(rowElement(row));
+      const tree=workspace?workspace.renderProjects(items,all,rowElement,search,compact):callbacks.renderThreads(items,all,rowElement,search);
+      matches+=tree.matches;subagents+=tree.subagents;
+      if(tree.subagents)heading.setAttribute("aria-label",label+"，"+(all.length-tree.subagents)+" 个主对话，"+tree.subagents+" 个子代理");
       group.append(heading,items);fragment.append(group);
     }
+    if(subagents)home.querySelector("p").textContent="已保存 "+(rows.length-subagents)+" 条主对话、"+subagents+" 个子代理";
     groups.replaceChildren(fragment);select(id);groups.scrollTop=scroll;
     if(focusedGroup){
       const section=groups.querySelector('[data-source="'+CSS.escape(focusedGroup)+'"]');
       const row=focusedRow && section?.querySelector('[data-id="'+CSS.escape(focusedRow)+'"]');
-      const button=row && row.querySelector(focused.classList.contains("session-more")?".session-more":".session-open");
+      const button=focused.classList.contains("thread-fold")?document.getElementById(focused.id):
+        row && row.querySelector(focused.classList.contains("session-more")?".session-more":".session-open");
       (button || section?.querySelector(".harness-heading"))?.focus({preventScroll:true});
     }
     $("no-library-match").hidden=!search || !!matches;
@@ -377,7 +426,7 @@ window.trajectoryDesktop = (() => {
         clearSelection();
       }
     }
-    function openPicker(){
+    function openPicker(provider){
       search.value="";search.disabled=false;reading=false;list.inert=false;clearSelection();
       list.replaceChildren();
       groups=providers.map(([key,label])=>{
@@ -394,6 +443,7 @@ window.trajectoryDesktop = (() => {
         return state;
       });
       dialog.showModal();search.focus();
+      if(provider)groups.find(state=>state.key===provider)?.heading.click();
     }
     search.oninput=()=>{
       clearSelection();
@@ -402,7 +452,7 @@ window.trajectoryDesktop = (() => {
         expand(state,Boolean(query()) || state.opened);
       }
     };
-    $("sidebar-harness").onclick=openPicker;
+    $("sidebar-harness").onclick=()=>openPicker();
     $("picker-cancel").onclick=()=>dialog.close();
     async function importSelected(){
       if(!selected || reading)return;
@@ -413,7 +463,8 @@ window.trajectoryDesktop = (() => {
         const record=await invoke("read_harness_thread",{provider:choice.state.key,id:choice.item.id});
         if(!dialog.open || selected!==choice)return;
         dialog.close();
-        return callbacks.importHarness({...record,title:record.title || choice.item.title});
+        return callbacks.importHarness({...record,title:record.title || choice.item.title,project:choice.item.project,
+          sourceHint:{provider:choice.state.key,id:choice.item.id,updatedAt:choice.item.updatedAt}});
       }catch(error){
         if(!dialog.open || selected!==choice)return;
         submit.disabled=false;status.textContent="导入失败 · "+error.message;return false;
@@ -423,55 +474,17 @@ window.trajectoryDesktop = (() => {
     dialog.addEventListener("close",()=>{
       if(!dialog.open){groups=[];selected=null;list.replaceChildren();}
     });
+    return openPicker;
   }
-  function initReaderReferences(actions) {
-    const menu=$("reader-reference-menu"), reader=$("reader");
-    let anchor;
-    function hide(restore=false){
-      if(menu.hidden)return;
-      menu.hidden=true;menu.replaceChildren();
-      if(restore && anchor?.isConnected)anchor.focus?.({preventScroll:true});
-    }
-    function option(label,action){
-      const button=element("button","",label);
-      button.type="button";button.setAttribute("role","menuitem");
-      button.onclick=async()=>{hide();try{await action();}catch(error){actions.error(error.message);}};
-      menu.append(button);
-    }
-    reader.addEventListener("contextmenu",ev=>{
-      if(ev.target.closest("input,textarea,select,[contenteditable=true]"))return;
-      const location=actions.analysisAtPointer(ev);
-      if(!location)return;
-      ev.preventDefault();hide();anchor=ev.target;
-      const {session,event,turn}=location;
-      const add=async(kind,item)=>{
-        const {chat}=await loadAnalysis();
-        const current=actions.analysisSource();
-        if(!current || current.trace!==session.trace || current.id!==session.id)return;
-        return chat.attachReference(session,window.TjDAnalysisContext.makeRef(session,kind,item));
-      };
-      if(event)option("引用事件 #"+(event.index+1),()=>add("event",event));
-      if(turn!=null)option(turn>0?"引用第 "+turn+" 轮":"引用会话上下文",()=>add("turn",turn));
-      option("引用当前会话",()=>add("session"));
-      const selection=window.getSelection()?.toString();
-      if(selection)option("复制所选文字",()=>navigator.clipboard.writeText(selection));
-      menu.hidden=false;
-      const rect=anchor.getBoundingClientRect();
-      const x=ev.clientX || rect.left,y=ev.clientY || rect.bottom;
-      menu.style.left=Math.max(4,Math.min(x,document.documentElement.clientWidth-menu.offsetWidth-5))+"px";
-      menu.style.top=Math.max(4,Math.min(y,innerHeight-menu.offsetHeight-5))+"px";
-      menu.firstElementChild.focus({preventScroll:true});
-    });
-    document.addEventListener("pointerdown",e=>{if(!menu.contains(e.target))hide();},true);
-    menu.addEventListener("keydown",e=>{
-      if(e.key==="Tab" || e.key==="Escape"){hide(e.key==="Escape");if(e.key==="Escape")e.preventDefault();return;}
-      if(e.key!=="ArrowDown" && e.key!=="ArrowUp")return;
-      e.preventDefault();const items=[...menu.children],at=items.indexOf(document.activeElement);
-      items[(at+items.length+(e.key==="ArrowDown"?1:-1))%items.length].focus();
-    });
-    window.addEventListener("resize",()=>hide());
-    window.addEventListener("blur",()=>hide());
-    document.addEventListener("wheel",e=>{if(!menu.contains(e.target))hide();},{capture:true,passive:true});
+  async function attachAt(session,kind,item,options){
+    const {chat}=await loadAnalysis(),current=callbacks.analysisSource();
+    if(current?.id===session.id && current.trace===session.trace)
+      return chat.attachReference(session,window.TjDAnalysisContext.makeRef(session,kind,item,options));
+  }
+  function renameConversation(row){
+    closeMenu();renameRow=row;
+    const input=$("conversation-title-input");input.value=callbacks.title(row);
+    $("rename-dialog").showModal();input.focus();input.select();
   }
   function initWindowControls(appWindow,closeWindow) {
     const maximize=$("window-maximize");
@@ -481,6 +494,7 @@ window.trajectoryDesktop = (() => {
     // A modal dialog makes its siblings inert. Keep the same caption controls in the active top layer.
     const modalChanges=new MutationObserver(records=>{
       for(const {target} of records){
+        if(target.tagName!=="DIALOG")continue;
         const index=dialogs.indexOf(target);
         if(index!==-1)dialogs.splice(index,1);
         if(target.matches(":modal"))dialogs.push(target);
@@ -492,7 +506,7 @@ window.trajectoryDesktop = (() => {
         theme.before(drag);theme.after(controls);modalFrame.remove();
       }
     });
-    for(const dialog of document.querySelectorAll("dialog"))modalChanges.observe(dialog,{attributes:true,attributeFilter:["open"]});
+    modalChanges.observe(document.body,{subtree:true,attributes:true,attributeFilter:["open"]});
     controls.addEventListener("mousedown",event=>{if(event.button===0)event.preventDefault();});
     const report=error=>callbacks.error("窗口操作失败 · "+String(error));
     let frame=0;
@@ -553,11 +567,14 @@ window.trajectoryDesktop = (() => {
     choose.onclick=()=>changeLibraryOpen(true);
     $("library-empty").querySelector("h2").tabIndex=-1;
     $("library-empty").append(choose);
-    initHarnessPicker();
+    const openPicker=initHarnessPicker();
     $("library-toggle").onclick=()=>changeLibraryOpen($("desktop-sidebar").dataset.compact==="true");
     $("analysis-settings-toggle").onclick=()=>loadAnalysis().then(({settings})=>settings.open()).catch(e=>actions.error(e.message));
     $("analysis-chat-toggle").onclick=()=>loadAnalysis().then(({chat})=>chat.toggle()).catch(e=>actions.error(e.message));
-    initReaderReferences(actions);
+    workspace=window.initTrajectoryWorkspace({...actions,invoke,operation,track,loadAnalysis,openPicker,render,organize,flush:flushWorkspace,
+      rows:()=>rows,invalidate,readPreference,savePreference,save:(name,contents)=>invoke("save_export",{name,contents})});
+    initDesktopContextMenu({...actions,workspace,attachAt,openPicker,closeRowMenu:closeMenu,managedRow:()=>anchor?.closest(".session-line"),rename:renameConversation,
+      row:id=>rows.find(row=>row.id===id),pin:row=>organize("pin",{id:row.id,pinned:!row.pinned})});
     const appWindow=window.__TAURI__?.window.getCurrentWindow();
     if(appWindow){
       const prompt=$("close-save-dialog");
@@ -590,11 +607,7 @@ window.trajectoryDesktop = (() => {
     $("sidebar-home").onclick=actions.home;
     $("sidebar-add").onclick=()=>$("files").click();
     $("library-search").oninput=()=>{collapsedSearch.clear();render();};
-    $("rename-item").onclick=()=>{
-      renameRow=menuRow;closeMenu();
-      const input=$("conversation-title-input");input.value=callbacks.title(renameRow);
-      $("rename-dialog").showModal();input.focus();input.select();
-    };
+    $("rename-item").onclick=()=>renameConversation(menuRow);
     $("cancel-rename").onclick=()=>$("rename-dialog").close();
     $("rename-dialog").addEventListener("close",()=>{renameRow=null;});
     $("rename-form").onsubmit=async event=>{
@@ -620,6 +633,7 @@ window.trajectoryDesktop = (() => {
     window.addEventListener("resize",()=>closeMenu());
     render();
   }
-  return {storage,init,render,select,shareTemplate:()=>invoke("share_template"),track,analysisChanged:()=>analysisChat?.refresh(),
+  return {storage,init,render,select,get workspace(){return workspace;},shareTemplate:()=>invoke("share_template"),track,
+    analysisChanged:()=>{trimReaders();analysisChat?.refresh();workspace?.mounted();},
     save:(name,contents)=>invoke("save_export",{name,contents})};
 })();

@@ -1,0 +1,51 @@
+<div id="ws-opening" role="status" hidden></div>
+<dialog id="search-dialog" class="ws-dialog" aria-labelledby="ws-search-title">
+  <header><h2 id="ws-search-title">搜索轨迹</h2><button type="button" class="ws-close" data-ws-close aria-label="关闭全局搜索">×</button></header>
+  <div class="ws-search-bar">
+    <label><i data-icon="search"></i><input type="search" id="ws-query" autocomplete="off" aria-label="输入关键词或事件链接" placeholder="搜索对话、工具、代码、批注，或粘贴事件链接" autofocus></label>
+    <select id="ws-scope" aria-label="搜索范围">
+      <option value="thread">当前线程</option><option value="task">整个任务（含子代理）</option><option value="all">全部会话</option>
+    </select>
+  </div>
+  <div class="ws-search-meta"><span id="ws-matches" role="status"></span><button id="ws-cite-results" class="subtle" hidden>引用本页命中</button></div>
+  <div id="ws-results"></div>
+  <footer><small>↑ ↓ 选择　Enter 打开　Esc 关闭</small><button id="ws-clear-index" class="subtle">清理搜索索引</button></footer>
+</dialog>
+<dialog id="ws-editor" class="ws-dialog" aria-labelledby="ws-editor-title">
+  <form id="ws-note-form">
+    <header><h2 id="ws-editor-title">标注事件</h2><button type="button" class="ws-close" data-ws-close aria-label="取消编辑">×</button></header>
+    <p id="ws-note-event" class="ws-hint"></p>
+    <div class="ws-note-choices">
+      <label><input type="checkbox" id="ws-star"> 收藏</label>
+      <label><input type="checkbox" name="mark" value="关键决策"> 关键决策</label>
+      <label><input type="checkbox" name="mark" value="失败尝试"> 失败尝试</label>
+      <label><input type="checkbox" name="mark" value="有效优化"> 有效优化</label>
+    </div>
+    <label class="ws-field">批注<textarea id="ws-note" rows="6" maxlength="24000" placeholder="记录这一步的依据、结果或仍需验证的问题" autofocus></textarea></label>
+    <label class="ws-field">其他标签<input type="text" id="ws-tags" maxlength="600" placeholder="用逗号分隔，例如 GEMM，访存优化"></label>
+    <p id="ws-note-error" class="ws-error" role="alert"></p>
+    <footer><button type="button" id="ws-unmark" class="subtle">删除标注</button><button type="submit" class="btn primary">保存标注</button></footer>
+  </form>
+</dialog>
+<dialog id="ws-prompt" class="ws-dialog" aria-labelledby="ws-prompt-title">
+  <form method="dialog"><h2 id="ws-prompt-title"></h2><p id="ws-prompt-body"></p>
+    <input id="ws-prompt-value" type="text" aria-label="项目名称" maxlength="280" autocomplete="off">
+    <footer><button class="btn secondary" type="submit" value="cancel">取消</button><button class="btn primary" type="submit" value="accept" id="ws-prompt-ok">确定</button></footer>
+  </form>
+</dialog>
+<dialog id="ws-share" class="ws-dialog" aria-labelledby="ws-share-title">
+  <header><h2 id="ws-share-title">脱敏分享</h2><button type="button" class="ws-close" data-ws-close aria-label="关闭脱敏分享">×</button></header>
+  <p class="ws-hint">生成独立的只读 HTML，移除内嵌附件与加密片段。原始会话不变。</p>
+  <div class="ws-note-choices">
+    <label><input type="checkbox" id="ws-secret" checked> 常见密钥、口令和凭据</label>
+    <label><input type="checkbox" id="ws-path" checked> 本地路径</label>
+  </div>
+  <label class="ws-field">额外隐藏的内容<textarea id="ws-literals" rows="4" maxlength="12000" placeholder="项目名、主机名、用户名等，每行一个完整片段"></textarea></label>
+  <p id="ws-share-stats" role="status"></p><pre id="ws-preview" hidden></pre>
+  <p class="ws-hint">自动规则可能遗漏敏感内容。请检查脱敏示例和导出文件后再分享。</p>
+  <footer><button class="btn secondary" id="ws-share-preview">预览处理结果</button><button class="btn primary" id="ws-share-save" disabled>导出只读 HTML</button></footer>
+</dialog>
+<dialog id="ws-audit" class="ws-dialog" aria-labelledby="ws-audit-title">
+  <header><h2 id="ws-audit-title">导入完整性</h2><button class="ws-close" type="button" data-ws-close aria-label="关闭报告">×</button></header>
+  <div class="ws-report-body"></div>
+</dialog>

@@ -25,9 +25,9 @@ async function freePort(){
   const port=listener.address().port;
   await new Promise(resolve=>listener.close(resolve));return port;
 }
-async function launch(environment={},application=executable){
+async function launch(environment={},application=executable,argv=[]){
   const port=await freePort(),url="http://127.0.0.1:"+port;
-  host=spawn(application,[],{windowsHide:true,stdio:"ignore",env:{...process.env,...environment,
+  host=spawn(application,argv,{windowsHide:true,stdio:"ignore",env:{...process.env,...environment,
     HARNESS_TRAJECTORY_TEST_PROFILE:path.join(folder,"library"),
     WEBVIEW2_USER_DATA_FOLDER:path.join(folder,"webview"),
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:"--remote-debugging-port="+port+" --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
@@ -42,7 +42,7 @@ async function launch(environment={},application=executable){
   connection=await chromium.connectOverCDP(url,{timeout:12000, isLocal:true});
   const context=connection.contexts()[0];page=context.pages()[0] || await context.waitForEvent("page");
   page.setDefaultTimeout(15000);
-  await page.locator('#library[data-ready="true"]:visible').waitFor();
+  await page.locator('#library[data-ready="true"]').waitFor({state:argv.length?"attached":"visible"});
   assert(await page.evaluate(()=>Boolean(window.__TAURI__?.core)));
   await exec("powershell.exe",["-NoProfile","-ExecutionPolicy","Bypass","-File",path.join(__dirname,"native-window.ps1"),"-ApplicationProcess",String(host.pid),"-Isolate"],{windowsHide:true});
   return page;
@@ -411,6 +411,37 @@ test("foreign Claude Code, Pi and DSH forks use only the supplied ancestor path 
   }
   assert.equal(await page.locator("#harness-groups .session-open").count(),3);
 });
+test("Codex sidebar keeps a searched, pinned or compact child under its own conversation",async()=>{
+  const make=(id,title,parent)=>({name:id+".jsonl",mimeType:"application/x-ndjson",buffer:Buffer.from([
+    {type:"session_meta",payload:{id,...(parent?{parent_thread_id:parent,agent_path:"/root/"+id}:{})}},
+    {type:"event_msg",payload:{type:"user_message",message:title}}].map(r=>JSON.stringify(r)).join("\n"))});
+  await importFiles([make("square","检查方阵","gemm"),make("skinny","检查窄矩阵","gemm"),make("gemm","主实验")],/新增 3/);
+  await showSidebar();
+  const section=group("codex"),family=section.locator(".session-items > .thread-group"),
+    fold=family.locator(":scope > .session-line .thread-fold"),children=family.locator(":scope > .thread-children"),
+    openChild=children.getByRole("button",{name:"打开 检查方阵",exact:true});
+  assert.equal(await section.locator(".session-items > .session-line").count(),0);
+  assert.equal(await children.locator(":scope > .session-line").count(),2);
+  const mainText=await family.locator(":scope > .session-line .session-name").boundingBox();
+  const childText=await openChild.locator(".session-name").boundingBox();
+  assert(childText.x-mainText.x>=8);
+  await children.getByRole("button",{name:"管理 检查方阵"}).click();await page.locator("#pin-item").click();
+  await children.locator(".pin-mark").waitFor();
+  assert.equal(await children.locator(".session-name").first().textContent(),"检查方阵");
+  await fold.click();assert.equal(await children.isVisible(),false);
+  await page.locator("#library-search").fill("square");
+  assert.equal(await family.locator(":scope > .session-line .session-name").textContent(),"主实验");
+  assert.equal(await children.locator(".session-name").count(),1);await openChild.waitFor();
+  await page.locator("#library-search").fill("");assert.equal(await children.isVisible(),false);
+  await stop();await launch();await showSidebar();
+  const reopened=group("codex"),savedFold=reopened.locator(".thread-fold"),savedChild=reopened.getByRole("button",{name:"打开 检查方阵",exact:true});
+  assert.equal(await savedFold.getAttribute("aria-expanded"),"false");
+  await page.locator("#library-toggle").click();await savedFold.click();await savedChild.click();
+  await page.waitForFunction(()=>trace?.meta.id==="square");
+  assert.equal(await savedChild.getAttribute("aria-current"),"page");
+  assert.equal(await savedChild.locator(".session-intro").textContent(),"square");
+  assert(await reopened.evaluate(e=>[e,...e.querySelectorAll(".thread-children")].every(n=>n.scrollWidth<=n.clientWidth+1)));
+});
 test("the sidebar groups empty and saved conversations and folds each Harness independently",async()=>{
   const sidebar=page.locator("#desktop-sidebar"), groups=sidebar.locator(".harness-group");
   assert.equal(await sidebar.isVisible(),true);
@@ -545,6 +576,104 @@ test("model catalogs, inline switching, per-service preferences and effort reach
   assert.equal(requests.length,1);
   await dialog.locator("#tjd-settings-cancel").click();
 });
+test("desktop context menus target the clicked conversation, event, turn and time overview",async()=>{
+  const popup=page.locator("#app-context-menu");
+  const item=name=>popup.getByRole("menuitem",{name,exact:true});
+  const right=async locator=>{await locator.click({button:"right"});await popup.waitFor();};
+  await right(page.locator("#library-empty h2"));
+  assert.ok(await item("从文件导入…").isEnabled());
+  await item("搜索对话").click();
+  assert.equal(await page.locator("#library-search").evaluate(el=>el===document.activeElement),true);
+  await right(group("pi").locator(".harness-heading"));
+  await item("从 Pi 导入…").click();
+  assert.equal(await page.locator('.picker-harness[data-provider="pi"] .harness-heading').getAttribute("aria-expanded"),"true");
+  await page.locator("#picker-cancel").click();
+  await importFiles([piFile("当前会话","first"),piFile("目标会话","target",1)],/新增 2/);
+  await open("pi","当前会话");
+  await showSidebar();
+  const other=group("pi").getByRole("button",{name:"打开 目标会话",exact:true});
+  await right(other);await item("置顶").click();
+  await other.locator(".pin-mark").waitFor();
+  assert.equal(await page.locator("#title").innerText(),"当前会话");
+  await right(other);await item("删除对话…").click();
+  assert.match(await page.locator("#delete-message").innerText(),/目标会话/);
+  await page.locator("#cancel-delete").click();
+  await right(other);await item("打开对话").click();
+  await page.locator("#title").filter({hasText:"目标会话"}).waitFor();
+  const event=page.locator("#rows [data-row]").nth(1);
+  const number=await event.locator(".event-no").innerText();
+  await right(event);await item("查看原始记录").click();
+  assert.match(await page.locator("#inspector .detail-path").innerText(),new RegExp(number+"$"));
+  assert.equal(await page.locator('[data-detail="raw"]').getAttribute("aria-pressed"),"true");
+  const drawer=page.locator("#dismiss");if(await drawer.isVisible())await drawer.click();
+  await right(page.locator("#rows [data-turn]").first());
+  assert.equal(await item("引用第 1 轮").count(),1);
+  await item("折叠本轮事件").click();
+  assert.equal(await page.locator("#rows [data-turn]").first().getAttribute("aria-expanded"),"false");
+  await right(page.locator(".overview h2"));assert.ok(await item("放大时间轴").isVisible());
+  await page.keyboard.press("Escape");await popup.waitFor({state:"hidden"});
+});
+
+test("desktop context menus support keyboard editing and remain usable inside modal dialogs",async()=>{
+  const menu=page.locator("#app-context-menu"),item=name=>menu.getByRole("menuitem",{name,exact:true});
+  await page.locator("#analysis-settings-toggle").click();
+  await page.locator("#tjd-settings-title").click({button:"right"});
+  await item("轨迹与提示").click();
+  const dialog=page.locator("#analysis-settings-dialog");
+  const field=dialog.locator("#tjd-setting-instructions");
+  await field.fill("甲乙丙");
+  await page.evaluate(()=>{
+    const clipboard=navigator.clipboard;
+    Object.defineProperty(clipboard,"writeText",{configurable:true,value:async value=>{window.menuCopied=value;}});
+    Object.defineProperty(clipboard,"readText",{configurable:true,value:async ()=>"丁"});
+    document.querySelector("#tjd-setting-instructions").setSelectionRange(1,2);
+  });
+  await field.press("Shift+F10");
+  assert.equal(await menu.evaluate(el=>el.closest("dialog").id),"analysis-settings-dialog");
+  assert.ok(await item("粘贴").isEnabled());
+  await item("剪切").click();
+  await page.waitForFunction(()=>document.querySelector("#tjd-setting-instructions").value==="甲丙");
+  assert.equal(await page.evaluate(()=>window.menuCopied),"乙");
+  await field.press("Shift+F10");await item("粘贴").click();
+  await page.waitForFunction(()=>document.querySelector("#tjd-setting-instructions").value==="甲丁丙");
+  await field.press("Shift+F10");await page.keyboard.press("End");await page.keyboard.press("Enter");
+  assert.deepEqual(await field.evaluate(el=>[el.selectionStart,el.selectionEnd]),[0,3]);
+  await field.press("Shift+F10");await page.keyboard.press("Escape");await menu.waitFor({state:"hidden"});
+  assert.ok(await field.evaluate(el=>el===document.activeElement));
+  await dialog.locator("h3:visible").click({button:"right"});await item("取消").click();
+  await dialog.waitFor({state:"hidden"});
+});
+
+test("desktop context menus copy the selected text or embedded image and stay within the window",async()=>{
+  const png="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jGNcAAAAASUVORK5CYII=";
+  const file=path.join(folder,"image.jsonl");
+  fs.writeFileSync(file,[{type:"session_meta",payload:{id:"image-menu"}},{type:"turn_context",payload:{turn_id:"turn-1"}},
+    {type:"response_item",payload:{type:"message",role:"user",content:[{type:"input_text",text:"检查图片菜单"}]}},
+    {type:"event_msg",payload:{type:"item_completed",turn_id:"turn-1",item:{type:"Extension",id:"make-icon",
+      kind:"image_gen.generation",status:"completed",result:png,savedPath:"C:/preview/output.png"}}}
+  ].map(row=>JSON.stringify(row)).join("\n"));
+  await importFiles(file,/新增 1/);await open("codex","检查图片菜单");await page.locator("#nav-chat").click();
+  const popup=page.locator("#app-context-menu");
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator.clipboard,"writeText",{configurable:true,value:async text=>{window.copiedText=text;}});
+    Object.defineProperty(navigator.clipboard,"write",{configurable:true,value:async ([item])=>{
+      const image=await item.getType("image/png");window.copiedImage=[image.type,image.size];
+    }});
+    const prose=document.querySelector(".chat-turn.user .prose"),range=document.createRange();
+    range.setStart(prose.firstChild,2);range.setEnd(prose.firstChild,4);
+    const selection=document.getSelection();selection.removeAllRanges();selection.addRange(range);
+    prose.dispatchEvent(new MouseEvent("contextmenu",{bubbles:true,cancelable:true,clientX:innerWidth-1,clientY:innerHeight-1}));
+  });
+  const fits=await popup.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0 && r.top>=0 && r.right<=innerWidth && r.bottom<=innerHeight;});
+  assert.ok(fits);
+  await popup.getByRole("menuitem",{name:"复制所选文字"}).click();
+  assert.equal(await page.evaluate(()=>window.copiedText),"图片");
+  await page.locator("#chat-body img.thumb").click({button:"right"});
+  await popup.getByRole("menuitem",{name:"复制图片"}).click();
+  await page.waitForFunction(()=>window.copiedImage?.[1]>0);
+  assert.equal(await page.evaluate(()=>window.copiedImage[0]),"image/png");
+});
+
 test("the single title bar controls the native window from the library and reader",async()=>{
   const toolbar=page.getByRole("toolbar",{name:"应用工具栏"}),drag=toolbar.locator("#window-drag-region");
   const maximize=toolbar.getByRole("button",{name:"最大化窗口",exact:true});
@@ -726,11 +855,12 @@ test("side chat reads only requested evidence, restores citations and keeps API 
   await open("pi","根问题");
   await page.getByLabel("切换分支").selectOption("n4");
   const clickedEvent=page.locator("#rows [data-row]").filter({hasText:"read"}).first();
+  const eventNumber=await clickedEvent.locator(".event-no").textContent();
   await clickedEvent.click({button:"right"});
   const contextMenu=page.getByRole("menu",{name:"正文引用"});
   await contextMenu.getByRole("menuitem",{name:/引用事件/}).click();
   const chat=page.locator("#analysis-chat");
-  await chat.locator("#analysis-refs .tjd-ref-chip").filter({hasText:/事件 #/}).waitFor();
+  await chat.locator("#analysis-refs .tjd-ref-chip").filter({hasText:"事件 "+eventNumber+" ·"}).waitFor();
   const ticks=await page.locator("#ticks span").evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().x));
   assert.ok(ticks.length>1 && ticks.at(-1)-ticks[0]>40,"timeline labels remain spaced when chat is open");
   await clickedEvent.click({button:"right"});await contextMenu.getByRole("menuitem",{name:/引用事件/}).click();
@@ -740,6 +870,12 @@ test("side chat reads only requested evidence, restores citations and keeps API 
   await chat.locator("#analysis-question").focus();
   await page.keyboard.press("@");
   await picker.waitFor();
+  await picker.locator('[data-kind="event"]').click();
+  await picker.locator("#analysis-picker-search").fill(eventNumber);
+  const numbered=picker.locator("#analysis-picker-list [data-ref-event]");
+  await numbered.first().waitFor();
+  assert.equal(await numbered.count(),1);
+  assert.equal(await numbered.getAttribute("data-ref-event"),await clickedEvent.getAttribute("data-row"));
   async function choose(kind,text){
     if(!await picker.isVisible())await chat.locator("#analysis-attach").click();
     await picker.locator('[data-kind="'+kind+'"]').click();
@@ -1196,10 +1332,13 @@ test("side chat permissions, history and fork remain local across service change
     Object.defineProperty(navigator.clipboard,"writeText",{configurable:true,value:async text=>{window.testCopied=text;}});
     Object.defineProperty(navigator.clipboard,"write",{configurable:true,value:async ([item])=>{window.testCopied=await (await item.getType("text/plain")).text();}});
   });
-  await responses.nth(1).getByRole("button",{name:"复制回答"}).click();
+  const chatMenu=page.getByRole("menu",{name:"侧聊操作"});
+  await responses.nth(1).click({button:"right"});
+  await chatMenu.getByRole("menuitem",{name:"复制回答"}).click();
   await page.waitForFunction(()=>window.testCopied!==null);
   assert.equal(await page.evaluate(()=>window.testCopied),"Native answer for "+first);
-  await responses.nth(1).getByRole("button",{name:"从这条回答创建分支"}).click();
+  await responses.nth(1).click({button:"right"});
+  await chatMenu.getByRole("menuitem",{name:"从这条回答创建分支"}).click();
   assert.equal(await responses.count(),2);
   assert.equal(await permission.inputValue(),"read");
   await send("分支独立追问","Native answer for 分支独立追问");
@@ -1208,7 +1347,8 @@ test("side chat permissions, history and fork remain local across service change
   await chat.locator("#analysis-history-toggle").click();
   const originalRows=chat.locator("#analysis-history-list .tjd-history-row");
   const forkRow=originalRows.filter({hasText:"（分支）"});
-  await forkRow.getByRole("button",{name:/重命名聊天/}).click();
+  await forkRow.click({button:"right"});
+  await chatMenu.getByRole("menuitem",{name:/重命名聊天/}).click();
   await chat.getByRole("textbox",{name:"聊天名称"}).fill("独立分析");
   await chat.getByRole("button",{name:"保存聊天名称"}).click();
   await stop();await launch();await open("pi","侧聊归属");await page.locator("#analysis-chat-toggle").click();
@@ -1791,4 +1931,254 @@ test("Antigravity desktop native agentapi creates one project per source and res
     for(const {proc} of workers)if(proc.exitCode===null)proc.kill();
     await Promise.all(workers.map(w=>w.exited));
   }
+});
+
+// Integration checks below always use the isolated WebView and SQLite profile
+// prepared by beforeEach. These tests do not require a model or a real Vault.
+async function nativePath(file,save=true){
+  await exec("powershell.exe",["-NoProfile","-ExecutionPolicy","Bypass","-File",path.join(__dirname,"native-window.ps1"),
+    "-ApplicationProcess",String(host.pid),"-SavePath",file],{windowsHide:true,timeout:35000});
+  if(save){
+    for(let i=0;i<180 && !fs.existsSync(file);i++)await sleep(100);
+    assert.ok(fs.existsSync(file),"File was not created by the save dialog");
+  }
+}
+function syntheticTask(child=false){
+  const id=child?"little-test-worker":"test-owner";
+  const stamp=n=>new Date(1720000000000+n*1000).toISOString();
+  const type=(type,payload,n)=>({type,payload,timestamp:stamp(n)});
+  const rows=[
+    type("session_meta",{id,cwd:"D:\\research\\matrix",...(child?{parent_thread_id:"test-owner",agent_path:"/root/worker"}:{})},0),
+    type("event_msg",{type:"task_started",turn_id:id},1),
+    type("event_msg",{type:"user_message",message:child?"核对数值":"矩阵工作区测试"},2),
+    type("response_item",{type:"function_call",call_id:id+"-tool",name:"exec_command",
+      arguments:JSON.stringify({cmd:child?"echo start\n"+"x ".repeat(500)+"\nlate_evidence_1234\nprintf done":"echo independent"})},3),
+    type("response_item",{type:"function_call_output",call_id:id+"-tool",output:child?"PASS workload=matrix 0.75 ms":"ok"},4),
+    type("token_usage_record",{response_id:id+"-response",thread_token_usage:{total_tokens:child?20:30}},5),
+    type("event_msg",{type:"task_complete",turn_id:id,duration_ms:child?5000:6000},child?6:7)
+  ];
+  return {name:id+".jsonl",mimeType:"application/x-ndjson",buffer:Buffer.from(rows.map(v=>JSON.stringify(v)).join("\n"))};
+}
+
+test("workspace: task stats, indexed search, cited lines, project tabs, notes, links and lab",async()=>{
+  const faults=[];page.on("pageerror",e=>faults.push(e.message));
+  const second={name:"tab-pi.jsonl",mimeType:"application/x-ndjson",buffer:fs.readFileSync(piFile("第二个会话","tab-pi",1))};
+  await importFiles([syntheticTask(),syntheticTask(true),second],/新增 3/);
+  await page.locator(".ws-report-open").click();
+  assert.equal(await page.locator("#ws-audit .ws-report-item").count(),3);
+  await page.locator("#ws-audit [data-ws-close]").click();
+  await open("codex","矩阵工作区测试");
+  await page.locator('.ws-project[title*="matrix"]').waitFor();
+  await page.locator("#nav-task").click();
+  await page.locator('.ws-lane').nth(1).waitFor();
+  await page.locator('#metrics[data-scope=task]').waitFor();
+  const values=()=>page.locator("#metrics dd").allTextContents();
+  assert.equal((await values()).at(-1),"50");
+  await page.locator("#metrics-scope").selectOption("thread");
+  assert.equal((await values()).at(-1),"30");
+  await page.keyboard.press("Control+k");
+  await page.locator("#ws-scope").selectOption("thread");
+  await page.locator("#ws-query").fill("late_evidence_1234");
+  await page.locator("#ws-matches").filter({hasText:/^0 个事件/}).waitFor();
+  await page.locator("#ws-scope").selectOption("task");
+  await page.locator(".ws-hit").waitFor();
+  assert.equal(await page.locator(".ws-hit").count(),1);
+  assert.match(await page.locator(".ws-hit").textContent(),/第 3 行/);
+  await page.locator("#ws-cite-results").click();
+  await page.locator("#analysis-preview-toggle").click();
+  await page.waitForFunction(()=>document.querySelector("#analysis-match-text").textContent.includes("late_evidence_1234"));
+  await page.locator("#analysis-chat-close").click();
+  await page.keyboard.press("Control+k");await page.locator("#ws-query").fill("late_evidence_1234");
+  await page.locator(".ws-hit .ws-open-result").click();
+  await page.locator(".ws-focus").waitFor();
+  assert.equal(await page.locator(".ws-focus").innerText(),"late_evidence_1234");
+  const uri=await page.evaluate(()=>desktop.workspace.link(analysisSource(),selected));
+  assert.ok(uri.startsWith("tjd://event?"));assert.ok(!uri.includes("late_evidence"));
+  await page.locator(".ws-focus").evaluate(node=>{
+    const range=document.createRange();range.selectNodeContents(node);
+    const s=getSelection();s.removeAllRanges();s.addRange(range);
+    node.dispatchEvent(new MouseEvent("contextmenu",{bubbles:true,clientX:500,clientY:250}));
+  });
+  await page.getByRole("menuitem",{name:"引用所选内容"}).waitFor();await page.keyboard.press("Escape");
+  await page.locator('#rows [aria-pressed=true]').click({button:"right"});
+  await page.getByRole("menuitem",{name:"添加或编辑批注…"}).click();
+  await page.locator("#ws-star").check();await page.locator('#ws-editor [value="关键决策"]').check();
+  await page.locator("#ws-tags").fill("矩阵，CUDA");await page.locator("#ws-note").fill("验证 XYZNote4321");
+  await page.locator("#ws-note-form [type=submit]").click();
+  await page.locator("#ws-editor").waitFor({state:"hidden"});
+  await page.locator("#nav-notes").click();
+  await page.locator(".ws-note-card").waitFor();
+  assert.match(await page.locator(".ws-note-card").innerText(),/关键决策/);
+  await open("pi","第二个会话");
+  assert.equal(await page.locator(".ws-tab").count(),3);
+  await page.keyboard.press("Control+k");await page.locator("#ws-query").fill("XYZNote4321");
+  await page.locator("#ws-results .ws-quick").filter({hasText:"XYZNote4321"}).click();
+  await page.waitForFunction(()=>selected?.kind==="tool" && trace.tokenThread?.parent==="test-owner");
+  await page.locator("#nav-lab").click();
+  await page.locator('[data-lab-section="compare"]').click();
+  await page.getByLabel("选择对比会话",{exact:true}).selectOption({index:1});
+  await page.getByRole("button",{name:"加入对比",exact:true}).click();
+  await page.locator("#lab-view table").first().waitFor();
+  await page.getByRole("button",{name:"比较整个任务",exact:true}).click();
+  await page.locator("#lab-view table").nth(1).waitFor();
+  assert.match(await page.locator("#lab-view table").nth(1).innerText(),/任务 Tokens/);
+  assert.match(await page.locator("#lab-view table").nth(1).innerText(),/\b50\b/);
+  await page.locator("#nav-trace").click();
+  await page.locator("#nav-lab").click();
+  await page.locator('#lab-view [data-lab-section="compare"][aria-pressed="true"]').waitFor();
+  assert.equal(await page.locator("#lab-view table").count(),2);
+  await page.getByRole("button",{name:"导出报告",exact:true}).click();
+  await page.getByRole("button",{name:"保存 Markdown",exact:true}).click();
+  const comparison=path.join(folder,"comparison.md");
+  await nativePath(comparison);
+  const contents=fs.readFileSync(comparison,"utf8");
+  assert.match(contents,/## 任务总量/);assert.match(contents,/XYZNote4321/);
+  await page.locator('[data-lab-section="diff"]').click();
+  await page.locator('[data-lab-section="experiments"]').click();
+  await page.getByRole("button",{name:"导出报告",exact:true}).click();
+  await page.locator("#lab-view dialog[open] #window-close").waitFor();await page.keyboard.press("Escape");
+  await stop();await launch();
+  await page.keyboard.press("Control+k");await page.locator("#ws-query").fill(uri);
+  await page.locator("#ws-results .ws-quick").filter({hasText:"前往事件"}).click();
+  await page.waitForFunction(()=>selected?.kind==="tool" && trace.tokenThread?.parent==="test-owner");
+  await page.locator("#nav-notes").click();
+  await page.locator(".ws-note-card").filter({hasText:"XYZNote4321"}).waitFor();
+  await stop();await launch({},executable,[uri]);
+  await page.waitForFunction(()=>selected?.kind==="tool" && trace.tokenThread?.parent==="test-owner");
+  assert.equal(await page.evaluate(()=>view),"trace");
+  assert.deepEqual(faults,[]);
+});
+
+test("workspace: research confirmations, valid best, target and code changes survive restart",async()=>{
+  const id="local-bench";
+  const rows=[],faults=[];
+  page.on("pageerror",e=>faults.push(e.message));
+  const event=(type,payload)=>rows.push({type,payload,timestamp:new Date(1740000000000+rows.length*1000).toISOString()});
+  event("session_meta",{id,cwd:"D:\\test"});
+  event("event_msg",{type:"task_started",turn_id:id});
+  event("event_msg",{type:"user_message",message:"对照微基准"});
+  function tool(name,input,output){
+    const call_id=id+rows.length;
+    event("response_item",{type:"function_call",call_id,name,arguments:JSON.stringify(input)});
+    event("response_item",{type:"function_call_output",call_id,output});
+  }
+  for(const [n,latency,ok] of [[16,8,true],[32,5,true],[64,1,false]]){
+    tool("write_file",{path:"bench.cu",content:"int tile = "+n+";\n"},"saved");
+    tool("exec_command",{cmd:"run-test --tile "+n},"workload=A latency_ms="+latency+" correct="+ok);
+    event("token_usage_record",{response_id:"r"+n,thread_token_usage:{total_tokens:n*7}});
+  }
+  event("event_msg",{type:"task_complete",turn_id:id,duration_ms:19000});
+  await importFiles({name:"bench.jsonl",mimeType:"application/x-ndjson",buffer:Buffer.from(rows.map(v=>JSON.stringify(v)).join("\n"))},/新增 1/);
+  await open("codex","对照微基准");
+  await page.locator("#nav-lab").click();
+  const lab=page.locator("#lab-view");
+  await lab.locator(".lab-item").nth(2).waitFor();
+  assert.equal(await lab.locator(".lab-item").count(),3);
+  assert.match(await lab.locator(".lab-metrics").innerText(),/0 \/ 3/);
+  for(const latency of [8,5,1]){
+    await lab.locator(".lab-item").filter({hasText:latency+" ms"}).first().click();
+    await lab.getByRole("button",{name:"核对并确认",exact:true}).click();
+    await lab.getByRole("button",{name:"确认并保存",exact:true}).click();
+    await lab.locator("dialog[open]").waitFor({state:"detached"});
+  }
+  await lab.getByLabel("目标值",{exact:true}).fill("6");
+  await lab.getByRole("button",{name:"应用",exact:true}).click();
+  await lab.locator(".lab-metrics").filter({hasText:"3 / 0"}).waitFor();
+  assert.match(await lab.locator(".lab-metrics").innerText(),/5 ms/);
+  await lab.getByLabel("曲线横轴",{exact:true}).selectOption("tokens");
+  await lab.getByLabel("曲线内容",{exact:true}).selectOption("best");
+  await lab.locator('[data-lab-section="diff"]').click();
+  await lab.getByLabel("版本 A",{exact:true}).selectOption("0");
+  await lab.getByLabel("版本 B",{exact:true}).selectOption("2");
+  const diff=await lab.locator(".lab-diff-row").allTextContents();
+  assert.match(diff.join("\n"),/int tile = 16/);assert.match(diff.join("\n"),/int tile = 64/);
+  await stop();await launch();
+  await open("codex","对照微基准");await page.locator("#nav-lab").click();
+  await page.locator('[data-lab-section="experiments"]').click();
+  await page.locator(".lab-metrics").filter({hasText:"3 / 0"}).waitFor();
+  assert.equal(await page.getByLabel("目标值",{exact:true}).inputValue(),"6");
+  assert.match(await page.locator(".lab-metrics").innerText(),/5 ms/);
+  await page.locator('[data-lab-section="diff"]').click();
+  await page.getByLabel("版本 A",{exact:true}).selectOption("0");
+  await page.getByLabel("版本 B",{exact:true}).selectOption("2");
+  assert.deepEqual(await page.locator(".lab-diff-row").allTextContents(),diff);
+  assert.deepEqual(faults,[]);
+});
+
+test("workspace: native task archive, recycling, restoration and duplicate-safe import",async()=>{
+  await importFiles([syntheticTask(),syntheticTask(true)],/新增 2/);
+  await open("codex","矩阵工作区测试");
+  const file=path.join(folder,"task.tjd");
+  await page.locator("#export-toggle").click();await page.locator("#save-task").click();
+  await page.locator("#ws-prompt-ok").click();
+  await nativePath(file);
+  await page.locator("#notice").filter({hasText:"已导出任务"}).waitFor();
+  await page.locator("#workspace-manage").click();await page.locator("#lt-all").check();
+  await page.locator("#lt-recycle").click();await page.locator("#ws-prompt-ok").click();
+  await page.waitForFunction(()=>libraryRows.length===0);
+  await page.locator('#lt-main [data-section="trash"]').click();
+  await page.waitForFunction(()=>document.querySelectorAll("#lt-rows input[type=checkbox]").length===2);
+  await page.locator("#lt-all").check();await page.locator("#lt-restore").click();await page.locator("#ws-prompt-ok").click();
+  await page.waitForFunction(()=>libraryRows.length===2);await page.locator("#lt-close").click();
+  await stop();
+  // Use a separate, fresh SQLite folder for the same-machine transfer.
+  const next=path.join(folder,"empty-profile");fs.mkdirSync(next);
+  const first=folder;folder=next;
+  try{
+    await launch();
+    await page.locator("#workspace-manage").click();await page.locator('#lt-main [data-section="backup"]').click();
+    for(let i=0;i<2;i++){
+      await page.locator("#lt-import").click();await page.locator("#ws-prompt-ok").click();
+      await nativePath(file,false);
+      await page.waitForFunction(()=>document.querySelector("#library-tools").getAttribute("aria-busy")!=="true");
+      await page.waitForFunction(()=>libraryRows.length===2);
+    }
+    await page.locator("#lt-close").click();
+    await open("codex","矩阵工作区测试");
+    assert.equal(await page.locator(".thread-children .session-line").count(),1);
+    assert.equal(await page.evaluate(()=>desktop.workspace.task().length),2);
+  }finally{folder=first;}
+});
+
+test("workspace: an explicitly linked file updates only its matching branch and retains personal data",async()=>{
+  const file=piFile("增量实验","local-update");
+  await importFiles(file,/新增 1/);await open("pi","增量实验");
+  await page.evaluate(async()=>{await desktop.workspace.editEvent(analysisSource(),selected,true);});
+  await page.locator("#nav-info").click();
+  await page.locator("#ws-current-audit").getByRole("button",{name:"关联源文件…"}).click();
+  await nativePath(file,false);
+  await page.locator("#ws-current-audit").getByText("解除关联",{exact:true}).waitFor();
+  const other=piFile("不同会话","other-session");
+  await page.locator("#ws-current-audit").getByRole("button",{name:"关联源文件…"}).click();
+  await nativePath(other,false);
+  await page.waitForFunction(()=>document.getElementById("notice").textContent.includes("不包含这条会话"));
+  const stored=await page.evaluate(()=>__TAURI__.core.invoke("local_source",{id:book.id,action:"status"}));
+  assert.equal(stored.path.toLowerCase(),file.toLowerCase());
+  piFile("增量实验","local-update",1);
+  await page.getByRole("button",{name:"检查来源"}).click();
+  await page.getByRole("button",{name:"读取新增内容"}).click();
+  await page.waitForFunction(()=>trace.events.some(e=>e.text==="继续"));
+  assert.equal(await page.evaluate(()=>libraryRows.length),1);
+  assert.equal(await page.evaluate(async()=> (await desktop.workspace.annotations(analysisSource(),true)).length),1);
+  fs.writeFileSync(file,fs.readFileSync(file,"utf8").replace("增量实验","有分歧的内容"));
+  const status=await page.evaluate(async()=>desktop.workspace.updateSources([book.id]));
+  assert.match(status,/分歧/);
+  assert.equal(await page.evaluate(()=>trace.events.find(e=>e.kind==="user").text),"增量实验");
+  await page.getByRole("button",{name:"解除关联"}).click();await page.locator("#ws-prompt-ok").click();
+  await page.locator("#ws-current-audit").getByText("已解除关联。").waitFor();
+});
+
+test("workspace: redacted HTML never contains secret text, source paths, editable controls or other chats",async()=>{
+  const file=piFile("分享验收","safe-share",1);
+  const text=fs.readFileSync(file,"utf8").replace("继续","正在检查 C:\\\\Users\\\\Happy\\\\pin.md").replace('"role":"user"','"role":"user","api_key":"share-sensitive"');
+  fs.writeFileSync(file,text);await importFiles(file,/新增 1/);await open("pi","分享验收");
+  await page.locator("#export-toggle").click();await page.locator("#save-redacted").click();
+  await page.locator("#ws-literals").fill("分享验收");await page.locator("#ws-share-preview").click();
+  await page.locator("#ws-share-save:enabled").click();
+  const out=path.join(folder,"redacted.html");await nativePath(out);
+  const html=fs.readFileSync(out,"utf8");
+  for(const secret of ["share-sensitive","Happy","分享验收","ws-share-preview","workspace-manage","analysis-question"])
+    assert.ok(!html.includes(secret),secret);
+  assert.ok(html.includes("data-reader-only"));
+  assert.equal(await page.evaluate(()=>trace.events.some(e=>e.text==="分享验收")),true);
 });
