@@ -2,6 +2,11 @@ name: Windows release checks
 
 on:
   workflow_dispatch:
+    inputs:
+      source_tag:
+        description: 'Optional release tag to rebuild with the current CI environment (e.g. v1.1.0)'
+        required: false
+        type: string
   push:
     tags: ['v*']
 
@@ -13,35 +18,72 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 75
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ inputs.source_tag && format('refs/tags/{0}', inputs.source_tag) || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
           cache: npm
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.12"
       - name: Validate tag and release file list
+        env:
+          SOURCE_TAG: ${{ inputs.source_tag }}
         shell: pwsh
         run: |
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
-          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+          $tag = $env:SOURCE_TAG
+          if ($env:GITHUB_REF_TYPE -eq 'tag') { $tag = $env:GITHUB_REF_NAME }
+          if ($tag -and $tag -cne "v$version") {
             throw "Tag differs from package version"
           }
           if (Compare-Object (Get-Content scripts/release-files.txt) (git ls-files)) {
             throw "Review scripts/release-files.txt for changed files"
           }
+          git log -1 --format="Source %H %s"
           "VERSION=$version" >> $env:GITHUB_ENV
+      - name: Ensure Microsoft WebView2 Runtime is installed
+        shell: pwsh
+        timeout-minutes: 6
+        run: |
+          # Package tests extract the app without running NSIS's WebView2 bootstrap step.
+          function Get-WebView2Version {
+            $app = 'Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+            foreach ($key in "HKLM:\SOFTWARE\WOW6432Node\$app", "HKCU:\Software\$app") {
+              $pv = Get-ItemPropertyValue -LiteralPath $key -Name pv -ErrorAction SilentlyContinue
+              if ($pv -and [version]$pv -gt [version]'0.0.0.0') { return $pv }
+            }
+          }
+          $runtime = Get-WebView2Version
+          if (-not $runtime) {
+            Write-Host 'No WebView2 Runtime registered. Installing Evergreen from Microsoft.'
+            $setup = Join-Path $env:RUNNER_TEMP 'MicrosoftEdgeWebview2Setup.exe'
+            Invoke-WebRequest -Uri 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $setup -MaximumRetryCount 2
+            $signature = Get-AuthenticodeSignature -LiteralPath $setup
+            if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch '(^|, )CN=Microsoft Corporation(,|$)') {
+              throw "Invalid Microsoft WebView2 installer signature"
+            }
+            $install = Start-Process -FilePath $setup -ArgumentList '/silent','/install' -WindowStyle Hidden -PassThru -Wait
+            $runtime = Get-WebView2Version
+            if (-not $runtime) { throw "WebView2 installation failed (exit $($install.ExitCode))" }
+          }
+          Write-Host "WebView2 Runtime $runtime"
       - run: rustup default stable-x86_64-pc-windows-msvc
       - run: npm ci
       - run: npm run frontend
       - run: npm test
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
       - run: npm run build
+      - name: Check desktop startup before running the full suite
+        timeout-minutes: 3
+        run: node --test --test-name-pattern="^startup defers service detection" tests/desktop.test.cjs
       - run: python scripts/package-release.py --test-desktop
       - run: npm run package:release
       - run: npm run verify:release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: Trajectory-Desk-${{ env.VERSION }}-windows-x64
           if-no-files-found: error
