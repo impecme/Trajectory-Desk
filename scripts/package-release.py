@@ -76,7 +76,7 @@ def checksums():
 
 
 def test_installer():
-    # Only extract. Do not run a user-profile installer during CI tests.
+    # Only extract. Do not run a user-profile installer during desktop tests.
     sevenzip = shutil.which("7z") or Path(os.environ["ProgramFiles"]) / "7-Zip/7z.exe"
     with tempfile.TemporaryDirectory(prefix="TjD-verified-") as scratch:
         binary = "harness-trajectory-viewer.exe"

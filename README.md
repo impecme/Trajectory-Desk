@@ -176,7 +176,7 @@ npm run package:release
 npm run verify:release
 ```
 
-最后两步需要 Python 3.11 或更新版本。源码清单见 [scripts/release-files.txt](scripts/release-files.txt)。打包时核对安装包与构建输入，逐文件检查源码归档并生成校验清单。新增源码时要同步维护清单。Windows 工作流支持手动运行和版本标签触发，仅生成构建附件。安装了 7-Zip 的环境还可用 `python scripts/package-release.py --test-desktop` 代替 `npm run test:desktop`，解包核对程序和图标后对包内程序执行同一套桌面测试。
+最后两步需要 Python 3.11 或更新版本。源码清单见 [scripts/release-files.txt](scripts/release-files.txt)。打包时核对安装包与构建输入，逐文件检查源码归档并生成校验清单。新增源码时要同步维护清单。安装了 7-Zip 的环境还可用 `python scripts/package-release.py --test-desktop` 代替 `npm run test:desktop`，解包核对程序和图标后对包内程序执行同一套桌面测试。
 
 浏览器用例直接打开 HTML。桌面用例启动真正的 WebView2 应用，使用临时会话库和浏览器配置，测试完关闭。桌面测试默认使用构建产物，可用 `TRAJECTORY_APP_EXE` 指向已安装的应用。要验证实际升级，须同时设置已安装旧版的 `TRAJECTORY_APP_EXE` 和新版的 `TRAJECTORY_UPGRADE_INSTALLER`。测试会核对注册表登记的程序路径，关闭窗口，运行安装包，然后验证版本号变化及会话库内容。
 
